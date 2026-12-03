@@ -1,10 +1,11 @@
-// ── WorldCupDNA API client ──────────────────────────────────────────────
+// ── FootballDNA API client ──────────────────────────────────────────────
 // Single typed gateway to the FastAPI backend. Handles Bearer-token auth,
 // JSON (de)serialization, and consistent error surfacing. Every page imports
 // from here — never call fetch() against the backend directly elsewhere.
 
 import type {
   AuthResponse,
+  Competition,
   GroupStanding,
   Leaderboard,
   Match,
@@ -16,13 +17,14 @@ import type {
   StatsCompetition,
   StatsMatch,
   StatsSource,
+  Team,
   User,
   VenueList,
 } from '@/types'
 
 export const API_BASE =
   process.env.NEXT_PUBLIC_API_BASE?.replace(/\/$/, '') ||
-  'https://worldcupdna-backend.onrender.com/api/v1'
+  'https://footballdna-backend.onrender.com/api/v1'
 
 const TOKEN_KEY = 'wcdna_token'
 const REFRESH_KEY = 'wcdna_refresh'
@@ -158,6 +160,9 @@ export interface RegisterPayload {
   rivalry_level?: number
 }
 
+/** League code (PL, CL, PD, SA, BL1, FL1). Omit for all leagues. */
+type League = string | undefined
+
 export const api = {
   // auth
   register: (payload: RegisterPayload) =>
@@ -171,22 +176,32 @@ export const api = {
     request<User>('/users/me', { method: 'PATCH', body: payload, auth: true }),
   updateInterests: (payload: {
     favorite_team?: string
+    favorite_team_crest?: string | null
+    favorite_competition?: string
     tactical_style?: string
     rivalry_level?: number
   }) => request<User>('/users/me/interests', { method: 'PUT', body: payload, auth: true }),
 
-  // matches
+  // competitions & matches
+  competitions: () => request<Competition[]>('/matches/competitions'),
+  teams: (league: string) => request<Team[]>(`/matches/competitions/${league}/teams`),
   matches: (filters?: {
+    competition?: string
     stage?: string
     status?: string
     group?: string
     matchday?: number
   }) => request<MatchList>('/matches/', { query: filters }),
-  today: () => request<MatchList>('/matches/today'),
-  recent: (days = 3) => request<MatchList>('/matches/recent', { query: { days } }),
-  upcoming: (limit = 12) => request<MatchList>('/matches/upcoming', { query: { limit } }),
-  live: () => request<MatchList>('/matches/live'),
-  standings: () => request<GroupStanding[]>('/matches/standings'),
+  today: (league?: League) =>
+    request<MatchList>('/matches/today', { query: { competition: league } }),
+  recent: (days = 3, league?: League) =>
+    request<MatchList>('/matches/recent', { query: { days, competition: league } }),
+  upcoming: (limit = 12, league?: League) =>
+    request<MatchList>('/matches/upcoming', { query: { limit, competition: league } }),
+  live: (league?: League) =>
+    request<MatchList>('/matches/live', { query: { competition: league } }),
+  standings: (league?: League) =>
+    request<GroupStanding[]>('/matches/standings', { query: { competition: league } }),
   match: (id: string) => request<Match>(`/matches/${id}`),
 
   // predictions
@@ -207,8 +222,11 @@ export const api = {
     request<void>(`/predictions/${id}`, { method: 'DELETE', auth: true }),
 
   // leaderboard
-  leaderboard: (limit = 100) =>
-    request<Leaderboard>('/leaderboard/', { query: { limit }, auth: !!tokenStore.get() }),
+  leaderboard: (limit = 100, league?: League) =>
+    request<Leaderboard>('/leaderboard/', {
+      query: { limit, competition: league },
+      auth: !!tokenStore.get(),
+    }),
 
   // venues
   venues: (params?: {
@@ -232,7 +250,12 @@ export const api = {
   }) => request<unknown>('/venues/submit', { method: 'POST', body: payload }),
 
   // players
-  scorers: (limit = 20) => request<ScorerList>('/players/scorers', { query: { limit } }),
+  playerPhoto: (name: string, team?: string | null) =>
+    request<{ photo: string | null }>(`/players/photo/${encodeURIComponent(name)}`, {
+      query: { team },
+    }),
+  scorers: (limit = 20, league?: League) =>
+    request<ScorerList>('/players/scorers', { query: { limit, competition: league } }),
 
   // stats (StatsBomb advanced analytics)
   statsSource: () => request<StatsSource>('/stats/source'),

@@ -3,10 +3,12 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import { SiteShell } from '@/components/layout/SiteShell'
+import { LeagueSwitcher } from '@/components/layout/LeagueSwitcher'
 import { TeamCrest } from '@/components/ui'
 import { api, ApiError } from '@/lib/api'
 import { useAuth } from '@/lib/auth'
 import { matchKickoff } from '@/lib/format'
+import { leagueName, matchLabel, useLeague } from '@/lib/league'
 import type { Match, Prediction } from '@/types'
 
 interface CardState {
@@ -21,6 +23,7 @@ const blankCard: CardState = { home: '', away: '', saving: false, saved: false, 
 
 export default function PredictionsPage() {
   const { isAuthenticated, loading: authLoading, refresh } = useAuth()
+  const { league } = useLeague()
 
   const [matches, setMatches] = useState<Match[]>([])
   const [predictions, setPredictions] = useState<Prediction[]>([])
@@ -38,7 +41,7 @@ export default function PredictionsPage() {
     setLoading(true)
     setLoadError(null)
     try {
-      const upcoming = await api.upcoming(20)
+      const upcoming = await api.upcoming(20, league)
       setMatches(upcoming.matches)
 
       const seeded: Record<string, CardState> = {}
@@ -61,7 +64,7 @@ export default function PredictionsPage() {
     } finally {
       setLoading(false)
     }
-  }, [isAuthenticated])
+  }, [isAuthenticated, league])
 
   useEffect(() => {
     if (!authLoading) load()
@@ -105,7 +108,7 @@ export default function PredictionsPage() {
             <span className="material-symbols-outlined text-primary-container text-[48px]">lock</span>
             <h2 className="font-headline-lg text-headline-lg text-on-background">Sign in to predict</h2>
             <p className="font-body-md text-body-md text-on-surface-variant">
-              Predict scores for real World Cup fixtures, earn points and climb the global leaderboard.
+              Predict scores for real Premier League, Champions League and top European league fixtures, earn points and climb the leaderboard.
             </p>
             <Link
               href="/auth?next=/predictions"
@@ -136,8 +139,8 @@ export default function PredictionsPage() {
         ) : matches.length === 0 ? (
           <EmptyState
             icon="event_busy"
-            title="No upcoming fixtures"
-            body="Once the schedule is live, upcoming matches will appear here to predict."
+            title={`No upcoming ${leagueName(league)} fixtures`}
+            body="Try another league, or check back when the next matchday is scheduled."
           />
         ) : (
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-md">
@@ -148,7 +151,7 @@ export default function PredictionsPage() {
                 <div key={m.id} className="glass-card rounded-2xl p-md md:p-lg space-y-md">
                   <div className="flex items-center justify-between">
                     <span className="font-label-caps text-[11px] text-on-surface-variant uppercase tracking-wider">
-                      {m.group_name || m.stage || 'World Cup 2026'}
+                      {matchLabel(m)}
                     </span>
                     <span className="font-label-caps text-[11px] text-on-surface-variant">
                       {matchKickoff(m.match_date)}
@@ -235,6 +238,7 @@ function Header() {
         Exact score = <span className="text-secondary-fixed font-bold">3 pts</span> · correct outcome ={' '}
         <span className="text-secondary-fixed font-bold">1 pt</span>. Locked at kickoff.
       </p>
+      <LeagueSwitcher className="mt-md" />
     </div>
   )
 }
@@ -265,7 +269,7 @@ function ScoreInput({ value, onChange }: { value: string; onChange: (v: string) 
       value={value}
       onChange={(e) => onChange(e.target.value.replace(/[^0-9]/g, ''))}
       className="w-12 h-12 text-center bg-surface-container-lowest border border-outline-variant/40 rounded-lg text-on-background font-stats-number text-stats-number focus:outline-none focus:border-primary-container focus:ring-1 focus:ring-primary-container/30 transition-all"
-      placeholder="0"
+      placeholder="–"
     />
   )
 }

@@ -34,17 +34,17 @@ export function SiteHeader() {
           href="/"
           className="font-display-md text-[20px] md:text-[24px] font-black tracking-tighter text-primary-container shrink-0"
         >
-          WorldCupDNA
+          FootballDNA
         </Link>
 
-        <nav className="hidden md:flex items-center gap-md">
+        <nav className="hidden md:flex items-center gap-xs lg:gap-md">
           {NAV.map((item) => {
             const active = pathname === item.href
             return (
               <Link
                 key={item.href}
                 href={item.href}
-                className={`font-headline-md text-[14px] transition-all px-sm py-xs rounded-lg ${
+                className={`font-headline-md text-[14px] whitespace-nowrap transition-all px-sm py-xs rounded-lg ${
                   active
                     ? 'text-primary-container bg-primary-container/8 font-bold'
                     : 'text-on-surface-variant hover:text-on-surface hover:bg-white/[0.04]'
@@ -81,9 +81,9 @@ export function SiteHeader() {
           ) : (
             <Link
               href="/auth"
-              className="bg-primary-container text-on-primary-fixed px-md py-sm font-label-caps text-[12px] rounded-lg uppercase tracking-widest font-bold hover:shadow-[0_0_20px_rgba(233,196,0,0.3)] transition-all duration-300 active:scale-95 text-center"
+              className="bg-primary-container text-on-primary-fixed px-md py-sm font-label-caps text-[12px] rounded-lg uppercase tracking-widest font-bold transition-all duration-300 active:scale-95 text-center"
             >
-              Join the Game
+              Sign up
             </Link>
           )}
         </div>

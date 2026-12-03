@@ -6,7 +6,8 @@ import { SiteShell } from '@/components/layout/SiteShell'
 import { TeamCrest } from '@/components/ui'
 import { api } from '@/lib/api'
 import { useAuth } from '@/lib/auth'
-import { nationGradient } from '@/lib/nationColors'
+import { teamGradient } from '@/lib/teamColors'
+import { leagueName } from '@/lib/league'
 import { matchDay, matchTime } from '@/lib/format'
 import type { Match } from '@/types'
 
@@ -32,7 +33,11 @@ export default function ProfilePage() {
   const loadExtras = useCallback(async () => {
     setLoadingMatches(true)
     try {
-      const [board, upcoming] = await Promise.all([api.leaderboard(100), api.matches()])
+      // Only fetch the club's own league, not every league's full season.
+      const [board, upcoming] = await Promise.all([
+        api.leaderboard(100),
+        api.matches({ competition: user?.favorite_competition || undefined, status: 'scheduled' }),
+      ])
       setRank(board.me?.rank ?? null)
       if (user?.favorite_team) {
         setFixtures(teamMatches(upcoming.matches, user.favorite_team).slice(0, 8))
@@ -44,7 +49,7 @@ export default function ProfilePage() {
     } finally {
       setLoadingMatches(false)
     }
-  }, [user?.favorite_team])
+  }, [user?.favorite_team, user?.favorite_competition])
 
   useEffect(() => {
     if (isAuthenticated) loadExtras()
@@ -66,14 +71,18 @@ export default function ProfilePage() {
     <SiteShell>
       {/* DNA hero */}
       <section className="relative overflow-hidden border-b border-outline-variant/20">
-        <div className="absolute inset-0 opacity-40" style={{ background: nationGradient(team) }} />
+        <div className="absolute inset-0 opacity-40" style={{ background: teamGradient(team) }} />
         <div className="relative px-gutter max-w-container-max mx-auto py-xl">
           <div className="flex flex-col md:flex-row md:items-center gap-lg">
             <div
               className="w-24 h-24 rounded-2xl flex items-center justify-center font-black text-3xl text-on-background uppercase border-2 border-primary-container/50 shrink-0"
-              style={{ background: nationGradient(team) }}
+              style={{ background: teamGradient(team) }}
             >
-              {user.username.slice(0, 2)}
+              {user.favorite_team_crest ? (
+                <TeamCrest name={team} crest={user.favorite_team_crest} size={64} />
+              ) : (
+                user.username.slice(0, 2)
+              )}
             </div>
             <div className="space-y-xs min-w-0">
               <div className="inline-flex items-center gap-sm bg-primary-container/10 border border-primary-container/20 px-md py-xs rounded-full text-primary-container font-label-caps text-xs tracking-widest uppercase">
@@ -83,7 +92,10 @@ export default function ProfilePage() {
                 {user.username}
               </h1>
               <p className="font-headline-md text-headline-md text-on-surface-variant">
-                {team ? team : 'No nation picked yet'}
+                {team ? team : 'No club picked yet'}
+                {user.favorite_competition && (
+                  <span className="text-on-surface"> · {leagueName(user.favorite_competition)}</span>
+                )}
                 {user.tactical_style && (
                   <span className="text-on-surface"> · {user.tactical_style}</span>
                 )}
@@ -150,7 +162,7 @@ export default function ProfilePage() {
           <div className="glass-card rounded-2xl p-xl text-center space-y-sm">
             <span className="material-symbols-outlined text-on-surface-variant text-[40px]">flag</span>
             <p className="font-body-md text-body-md text-on-surface-variant">
-              Pick your nation to see their road through the tournament.
+              Pick your club to see their upcoming fixtures here.
             </p>
             <Link href="/profile/build" className="filter-chip filter-chip-active inline-block">
               Build my DNA

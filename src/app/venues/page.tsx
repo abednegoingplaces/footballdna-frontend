@@ -67,7 +67,7 @@ export default function VenuesPage() {
               Watch Parties
             </h1>
             <p className="font-body-md text-body-md text-on-surface-variant mt-xs">
-              Find fan zones and sports bars showing the World Cup near you.
+              Find fan zones and sports bars showing the big games near you.
             </p>
           </div>
           <div className="relative w-full group">
@@ -136,7 +136,7 @@ export default function VenuesPage() {
                 onClick={() => setActiveVenue(venue.id)}
                 className={`glass-card p-md cursor-pointer transition-all hover:bg-white/[0.04] border ${
                   activeVenue === venue.id
-                    ? 'border-primary-container shadow-[0_0_15px_rgba(233,196,0,0.25)]'
+                    ? 'border-primary-container'
                     : 'border-outline-variant/30'
                 }`}
               >
@@ -223,7 +223,7 @@ export default function VenuesPage() {
                 <div
                   className={`p-2 rounded-full ring-2 ring-white/10 ${
                     venue.verified
-                      ? 'bg-primary-container shadow-[0_0_15px_rgba(233,196,0,0.5)]'
+                      ? 'bg-primary-container'
                       : 'bg-surface-container border border-outline-variant/30'
                   }`}
                 >

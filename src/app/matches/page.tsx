@@ -2,12 +2,14 @@
 
 import { useCallback, useEffect, useState } from 'react'
 import { SiteShell } from '@/components/layout/SiteShell'
+import { LeagueSwitcher } from '@/components/layout/LeagueSwitcher'
 import { TeamCrest } from '@/components/ui'
 import { api, ApiError } from '@/lib/api'
 import { matchDay, matchTime } from '@/lib/format'
+import { leagueName, matchLabel, useLeague } from '@/lib/league'
 import type { GroupStanding, Match } from '@/types'
 
-const TABS = ['Live', 'Today', 'Upcoming', 'Results', 'Standings', 'Bracket'] as const
+const TABS = ['Live', 'Today', 'Upcoming', 'Results', 'Table', 'Knockouts'] as const
 type Tab = (typeof TABS)[number]
 
 const TAB_ICONS: Record<Tab, string> = {
@@ -15,11 +17,12 @@ const TAB_ICONS: Record<Tab, string> = {
   Today: 'today',
   Upcoming: 'calendar_month',
   Results: 'scoreboard',
-  Standings: 'format_list_numbered',
-  Bracket: 'account_tree',
+  Table: 'format_list_numbered',
+  Knockouts: 'account_tree',
 }
 
 const KNOCKOUT_ORDER: { code: string; label: string }[] = [
+  { code: 'PLAYOFFS', label: 'Knockout play-offs' },
   { code: 'LAST_32', label: 'Round of 32' },
   { code: 'LAST_16', label: 'Round of 16' },
   { code: 'QUARTER_FINALS', label: 'Quarter-finals' },
@@ -33,7 +36,11 @@ function stageMatches(matches: Match[], code: string): Match[] {
 }
 
 export default function MatchesPage() {
-  const [tab, setTab] = useState<Tab>('Live')
+  const [tab, setTab] = useState<Tab>('Upcoming')
+  const { league } = useLeague()
+  // Only the Champions League has a knockout bracket.
+  const tabs = TABS.filter((t) => t !== 'Knockouts' || league === 'CL')
+  const activeTab: Tab = tabs.includes(tab) ? tab : 'Upcoming'
 
   return (
     <SiteShell>
@@ -44,19 +51,21 @@ export default function MatchesPage() {
               Live <span className="text-primary-container">Match Hub</span>
             </h1>
             <p className="font-body-lg text-body-lg text-on-surface-variant mt-xs">
-              Scores, group standings and the road to the final — World Cup 2026.
+              Fixtures, live scores and tables — {leagueName(league)}, all season.
             </p>
           </div>
         </div>
 
+        <LeagueSwitcher className="mb-md" />
+
         {/* Tab bar */}
         <div className="flex gap-sm overflow-x-auto no-scrollbar pb-1 border-b border-outline-variant/15">
-          {TABS.map((t) => (
+          {tabs.map((t) => (
             <button
               key={t}
               onClick={() => setTab(t)}
               className={`flex items-center gap-xs whitespace-nowrap px-md py-sm rounded-t-lg transition-all ${
-                tab === t
+                activeTab === t
                   ? 'bg-primary-container/10 text-primary-container border-b-2 border-primary-container font-bold'
                   : 'text-on-surface-variant hover:text-on-surface hover:bg-white/[0.03]'
               }`}
@@ -69,12 +78,13 @@ export default function MatchesPage() {
       </div>
 
       <div className="max-w-container-max mx-auto px-gutter py-lg">
-        {tab === 'Live' && <MatchFeed loader={() => api.live()} empty="No matches are live right now. Check back during game time!" live />}
-        {tab === 'Today' && <MatchFeed loader={() => api.today()} empty="No matches scheduled for today." />}
-        {tab === 'Upcoming' && <MatchFeed loader={() => api.upcoming(24)} empty="No upcoming fixtures yet." />}
-        {tab === 'Results' && <MatchFeed loader={() => api.recent(7)} empty="No recent results yet." />}
-        {tab === 'Standings' && <Standings />}
-        {tab === 'Bracket' && <Bracket />}
+        {/* key={league} remounts each view so it reloads when the league changes */}
+        {activeTab === 'Live' && <MatchFeed key={league} loader={() => api.live(league)} empty="No matches are live right now. Check back during game time!" live />}
+        {activeTab === 'Today' && <MatchFeed key={league} loader={() => api.today(league)} empty="No matches in this league today." />}
+        {activeTab === 'Upcoming' && <MatchFeed key={league} loader={() => api.upcoming(24, league)} empty="No upcoming fixtures yet." />}
+        {activeTab === 'Results' && <MatchFeed key={league} loader={() => api.recent(7, league)} empty="No results in the last week." />}
+        {activeTab === 'Table' && <Standings key={league} league={league} />}
+        {activeTab === 'Knockouts' && <Bracket key={league} league={league} />}
       </div>
     </SiteShell>
   )
@@ -162,7 +172,7 @@ function MatchCard({ match: m }: { match: Match }) {
     <div className="glass-card rounded-2xl p-md space-y-sm hover:bg-white/[0.02] transition-colors">
       <div className="flex items-center justify-between">
         <span className="font-label-caps text-[11px] text-on-surface-variant uppercase tracking-wider truncate">
-          {m.group_name || m.stage || 'World Cup 2026'}
+          {matchLabel(m)}
         </span>
         {isLive ? (
           <span className="badge-live flex items-center gap-1">
@@ -222,7 +232,7 @@ function TeamRow({
 }
 
 // ── Standings ─────────────────────────────────────────────────────────
-function Standings() {
+function Standings({ league }: { league: string }) {
   const [groups, setGroups] = useState<GroupStanding[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -231,7 +241,7 @@ function Standings() {
     setLoading(true)
     setError(null)
     try {
-      setGroups(await api.standings())
+      setGroups(await api.standings(league))
     } catch (err) {
       setError(
         err instanceof ApiError ? err.message : 'Live standings are temporarily unavailable.'
@@ -239,7 +249,7 @@ function Standings() {
     } finally {
       setLoading(false)
     }
-  }, [])
+  }, [league])
 
   useEffect(() => {
     load()
@@ -266,18 +276,19 @@ function Standings() {
   if (groups.length === 0) {
     return (
       <div className="glass-card rounded-2xl p-xl text-center text-on-surface-variant font-body-md">
-        Standings will appear once the group stage begins.
+        The table will appear once the season starts.
       </div>
     )
   }
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-2 gap-md">
+    <div className={`grid grid-cols-1 gap-md ${groups.length > 1 ? 'lg:grid-cols-2' : ''}`}>
       {groups.map((g) => (
         <div key={g.group || Math.random()} className="glass-card rounded-2xl overflow-hidden">
           <div className="px-md py-sm bg-primary-container/5 border-b border-outline-variant/15">
             <h3 className="font-display-md text-headline-md font-black uppercase text-primary-container">
-              {g.group || 'Group'}
+              {/* football-data labels plain league tables oddly; only real groups/phases get their own title */}
+              {g.group && /group|phase/i.test(g.group) ? g.group : leagueName(league)}
             </h3>
           </div>
           <table className="w-full text-left">
@@ -298,7 +309,7 @@ function Standings() {
                 <tr
                   key={r.team}
                   className={`border-t border-outline-variant/8 ${
-                    r.position <= 2 ? 'bg-secondary-fixed/[0.03]' : ''
+                    r.position <= 4 ? 'bg-secondary-fixed/[0.03]' : ''
                   }`}
                 >
                   <td className="py-2.5 pl-md pr-2 font-stats-number text-body-md tabular-nums text-on-surface-variant">
@@ -331,7 +342,7 @@ function Standings() {
 }
 
 // ── Knockout bracket ──────────────────────────────────────────────────
-function Bracket() {
+function Bracket({ league }: { league: string }) {
   const [matches, setMatches] = useState<Match[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -340,14 +351,14 @@ function Bracket() {
     setLoading(true)
     setError(null)
     try {
-      const res = await api.matches()
+      const res = await api.matches({ competition: league })
       setMatches(res?.matches ?? [])
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Could not load the bracket.')
     } finally {
       setLoading(false)
     }
-  }, [])
+  }, [league])
 
   useEffect(() => {
     load()
@@ -377,7 +388,7 @@ function Bracket() {
           <span className="material-symbols-outlined text-primary-container text-[32px]">account_tree</span>
         </div>
         <p className="font-body-md text-body-md text-on-surface-variant">
-          The knockout bracket unlocks once the group stage is complete.
+          The knockout bracket unlocks once the league phase is complete.
         </p>
       </div>
     )

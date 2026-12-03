@@ -103,7 +103,7 @@ function AuthCard() {
               </span>
             </div>
             <h1 className="font-display-md text-headline-lg font-black text-on-background">
-              {activeTab === 'login' ? 'Welcome back' : 'Join the Game'}
+              {activeTab === 'login' ? 'Welcome back' : 'Create account'}
             </h1>
             <p className="font-body-md text-body-md text-on-surface-variant mt-xs max-w-xs mx-auto">
               {activeTab === 'login'
@@ -293,7 +293,7 @@ function AuthCard() {
 
               <label className="flex items-start gap-3 px-1 mt-1 cursor-pointer">
                 <input
-                  className="mt-1 w-4 h-4 accent-[#e9c400] bg-surface-container-highest border-outline-variant/50 rounded"
+                  className="mt-1 w-4 h-4 accent-[#c6ff3d] bg-surface-container-highest border-outline-variant/50 rounded"
                   type="checkbox"
                   checked={agreed}
                   onChange={(e) => setAgreed(e.target.checked)}
@@ -310,7 +310,7 @@ function AuthCard() {
                 disabled={loading}
                 className="w-full btn-primary py-4 mt-1 uppercase tracking-wider font-montserrat font-bold text-sm active:scale-[0.98] transition-all disabled:opacity-60 disabled:cursor-not-allowed"
               >
-                {loading ? 'Creating account…' : 'Join the Game'}
+                {loading ? 'Creating account…' : 'Create account'}
               </button>
 
               <p className="text-center text-[13px] text-on-surface-variant mt-3">
@@ -403,7 +403,7 @@ export default function AuthPage() {
           href="/"
           className="font-display-md text-headline-md font-black tracking-tighter text-primary-container uppercase"
         >
-          WorldCupDNA
+          FootballDNA
         </Link>
         <Link
           href="/"
@@ -424,7 +424,7 @@ export default function AuthPage() {
       {/* Footer */}
       <footer className="w-full py-md text-center border-t border-outline-variant/10 bg-surface-container-lowest/80 backdrop-blur-md">
         <p className="font-label-caps text-[11px] text-on-surface-variant/40 tracking-wider">
-          Official WorldCupDNA Fan Network © 2026
+          FootballDNA Fan Network © 2026
         </p>
       </footer>
     </div>

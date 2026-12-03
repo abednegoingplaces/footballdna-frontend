@@ -2,7 +2,7 @@
 
 ## Overview
 Next.js 14 PWA for FIFA World Cup 2026 fan platform.
-Connected to FastAPI backend at worldcupdna-backend.onrender.com
+Connected to FastAPI backend at footballdna-backend.onrender.com
 
 ---
 
@@ -28,11 +28,11 @@ Connected to FastAPI backend at worldcupdna-backend.onrender.com
 ---
 
 ## API Integration
-All calls go to: `https://worldcupdna-backend.onrender.com/api/v1`
+All calls go to: `https://footballdna-backend.onrender.com/api/v1`
 
 ```typescript
 // src/lib/api.ts
-const API_BASE = 'https://worldcupdna-backend.onrender.com/api/v1'
+const API_BASE = 'https://footballdna-backend.onrender.com/api/v1'
 ```
 
 ---
