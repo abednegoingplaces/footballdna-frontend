@@ -167,6 +167,10 @@ export const api = {
   // auth
   register: (payload: RegisterPayload) =>
     request<AuthResponse>('/auth/register', { method: 'POST', body: payload }),
+  usernameAvailable: (username: string) =>
+    request<{ available: boolean; reason: string | null }>('/auth/username-available', {
+      query: { username },
+    }),
   authFeatures: () =>
     request<{ google_client_id: string | null; password_reset: boolean }>('/auth/features'),
   requestPasswordReset: (email: string) =>

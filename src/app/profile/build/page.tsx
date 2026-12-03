@@ -5,6 +5,8 @@ import { useEffect, useState } from 'react'
 import { teamColor, teamGradient } from '@/lib/teamColors'
 import { leagueName, LEAGUES } from '@/lib/league'
 import { PasswordInput, TeamCrest } from '@/components/ui'
+import { UsernameStatus } from '@/components/auth/UsernameStatus'
+import { useUsernameCheck } from '@/lib/useUsernameCheck'
 import type { Team } from '@/types'
 import { useAuth } from '@/lib/auth'
 import { api, ApiError } from '@/lib/api'
@@ -38,8 +40,9 @@ export default function BuildProfilePage() {
   })
 
   const [confirmPassword, setConfirmPassword] = useState('')
+  const usernameState = useUsernameCheck(formData.username)
   const accountReady =
-    !!formData.username &&
+    usernameState.status === 'ok' &&
     !!formData.email &&
     formData.password.length >= 6 &&
     formData.password === confirmPassword
@@ -171,8 +174,10 @@ export default function BuildProfilePage() {
                       className="input-ds w-full px-4 py-3 font-body-md rounded-lg bg-surface-container/60 border border-outline-variant/30 focus:border-primary-container"
                       placeholder={`Enter your ${field}`}
                       value={formData[field]}
+                      maxLength={field === 'username' ? 20 : undefined}
                       onChange={(e) => setFormData({ ...formData, [field]: e.target.value })}
                     />
+                    {field === 'username' && <UsernameStatus state={usernameState} />}
                   </div>
                 ))}
                 {(['password', 'confirm'] as const).map((field) => (

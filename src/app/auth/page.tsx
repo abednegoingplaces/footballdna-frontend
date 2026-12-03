@@ -12,6 +12,8 @@ import { api, ApiError } from '@/lib/api'
 import { PasswordInput } from '@/components/ui'
 import { Logo } from '@/components/brand/Logo'
 import { GoogleSignInButton, LastUsedBadge } from '@/components/GoogleSignInButton'
+import { UsernameStatus } from '@/components/auth/UsernameStatus'
+import { useUsernameCheck } from '@/lib/useUsernameCheck'
 
 type Mode = 'login' | 'signup'
 type Method = 'email' | 'google'
@@ -73,6 +75,7 @@ function AuthForm() {
       if (!email || !password) return setError('Enter your email and password.')
     } else {
       if (!username || !email || !password) return setError('Username, email and password are required.')
+      if (usernameState.status === 'bad') return setError(usernameState.reason)
       if (password.length < 6) return setError('Password must be at least 6 characters.')
       if (password !== confirm) return setError('Passwords don’t match.')
     }
@@ -116,6 +119,7 @@ function AuthForm() {
   }
 
   const mismatch = mode === 'signup' && confirm.length > 0 && confirm !== password
+  const usernameState = useUsernameCheck(mode === 'signup' ? username : '')
 
   return (
     <div className="w-full max-w-sm">
@@ -154,7 +158,16 @@ function AuthForm() {
             <>
               <div>
                 <label className={labelCls} htmlFor="username">Username</label>
-                <input id="username" className={inputCls} autoComplete="username" value={username} onChange={(e) => setUsername(e.target.value)} />
+                <input
+                  id="username"
+                  className={inputCls}
+                  autoComplete="username"
+                  maxLength={20}
+                  value={username}
+                  onChange={(e) => setUsername(e.target.value)}
+                  aria-invalid={usernameState.status === 'bad' || undefined}
+                />
+                <UsernameStatus state={usernameState} />
               </div>
               <div>
                 <label className={labelCls} htmlFor="fullname">Name <span className="font-normal">(optional)</span></label>
