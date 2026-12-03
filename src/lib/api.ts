@@ -250,6 +250,10 @@ export const api = {
   }) => request<unknown>('/venues/submit', { method: 'POST', body: payload }),
 
   // players
+  playerPhoto: (name: string, team?: string | null) =>
+    request<{ photo: string | null }>(`/players/photo/${encodeURIComponent(name)}`, {
+      query: { team },
+    }),
   scorers: (limit = 20, league?: League) =>
     request<ScorerList>('/players/scorers', { query: { limit, competition: league } }),
 

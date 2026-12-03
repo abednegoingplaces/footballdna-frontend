@@ -103,7 +103,7 @@ function AuthCard() {
               </span>
             </div>
             <h1 className="font-display-md text-headline-lg font-black text-on-background">
-              {activeTab === 'login' ? 'Welcome back' : 'Join the Game'}
+              {activeTab === 'login' ? 'Welcome back' : 'Create account'}
             </h1>
             <p className="font-body-md text-body-md text-on-surface-variant mt-xs max-w-xs mx-auto">
               {activeTab === 'login'
@@ -310,7 +310,7 @@ function AuthCard() {
                 disabled={loading}
                 className="w-full btn-primary py-4 mt-1 uppercase tracking-wider font-montserrat font-bold text-sm active:scale-[0.98] transition-all disabled:opacity-60 disabled:cursor-not-allowed"
               >
-                {loading ? 'Creating account…' : 'Join the Game'}
+                {loading ? 'Creating account…' : 'Create account'}
               </button>
 
               <p className="text-center text-[13px] text-on-surface-variant mt-3">

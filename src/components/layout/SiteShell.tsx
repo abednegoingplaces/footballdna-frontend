@@ -81,9 +81,9 @@ export function SiteHeader() {
           ) : (
             <Link
               href="/auth"
-              className="bg-primary-container text-on-primary-fixed px-md py-sm font-label-caps text-[12px] rounded-lg uppercase tracking-widest font-bold hover:shadow-[0_0_20px_rgba(198,255,61,0.3)] transition-all duration-300 active:scale-95 text-center"
+              className="bg-primary-container text-on-primary-fixed px-md py-sm font-label-caps text-[12px] rounded-lg uppercase tracking-widest font-bold transition-all duration-300 active:scale-95 text-center"
             >
-              Join the Game
+              Sign up
             </Link>
           )}
         </div>

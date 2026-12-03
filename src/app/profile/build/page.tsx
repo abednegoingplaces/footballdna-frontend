@@ -118,7 +118,7 @@ export default function BuildProfilePage() {
 
   return (
     <div className="bg-background text-on-background min-h-screen pb-20 md:pb-0 font-inter flex flex-col">
-      <header className="fixed top-0 w-full z-50 bg-surface/80 backdrop-blur-xl border-b border-outline-variant/30 shadow-[0_0_20px_rgba(198,255,61,0.1)]">
+      <header className="fixed top-0 w-full z-50 bg-surface/80 backdrop-blur-xl border-b border-outline-variant/30">
         <div className="flex justify-between items-center px-gutter py-md max-w-container-max mx-auto">
           <Link href="/" className="font-display-md text-headline-md font-black tracking-tighter text-primary-container">
             FootballDNA
@@ -137,12 +137,12 @@ export default function BuildProfilePage() {
       <div className="pt-[88px] flex-grow flex flex-col min-h-screen">
         <div className="w-full bg-white/5 h-1">
           <div
-            className="h-full bg-primary-container transition-all duration-300 shadow-[0_0_8px_#c6ff3d]"
+            className="h-full bg-primary-container transition-all duration-300"
             style={{ width: `${progress}%` }}
           />
         </div>
         <p className="text-center py-3 font-label-caps text-[11px] uppercase tracking-[0.2em] text-on-surface-variant">
-          {isBadge ? 'Sequence Complete · 100%' : `Step ${shownStep} of ${totalSteps}`}
+          {isBadge ? 'Done' : `Step ${shownStep} of ${totalSteps}`}
         </p>
 
         <div className="flex-1 flex flex-col items-center px-gutter py-8 md:py-12 relative justify-center">
@@ -238,7 +238,7 @@ export default function BuildProfilePage() {
                           }
                           className={`ds-card relative overflow-hidden text-left transition-all hover:scale-[1.02] border border-outline-variant/30 ${
                             isSelected
-                              ? 'ring-2 ring-primary-container shadow-[0_0_20px_rgba(198,255,61,0.3)] border-primary-container'
+                              ? 'ring-2 ring-primary-container border-primary-container'
                               : 'hover:bg-white/[0.02]'
                           }`}
                         >
@@ -298,7 +298,7 @@ export default function BuildProfilePage() {
                       onClick={() => setFormData({ ...formData, tactical_style: t.id })}
                       className={`glass-card p-6 text-center cursor-pointer transition-all border ${
                         isSelected
-                          ? 'border-primary-container bg-[rgba(198,255,61,0.08)] shadow-[0_0_16px_rgba(198,255,61,0.2)]'
+                          ? 'border-primary-container bg-[rgba(198,255,61,0.08)]'
                           : 'border-outline-variant/30 hover:bg-white/[0.04]'
                       }`}
                     >
@@ -320,7 +320,7 @@ export default function BuildProfilePage() {
                   Rivalry Intensity
                 </p>
                 <div className="flex items-center gap-4">
-                  <span className="text-2xl">💀</span>
+                  <span className="text-[11px] font-label-caps uppercase text-on-surface-variant w-14">Casual</span>
                   <input
                     type="range"
                     min="0"
@@ -329,7 +329,7 @@ export default function BuildProfilePage() {
                     onChange={(e) => setFormData({ ...formData, rivalry_level: parseInt(e.target.value) })}
                     className="flex-1 accent-primary-container h-1 bg-surface-variant rounded-lg appearance-none cursor-pointer"
                   />
-                  <span className="text-2xl">🔥</span>
+                  <span className="text-[11px] font-label-caps uppercase text-on-surface-variant w-14 text-right">Die-hard</span>
                 </div>
               </div>
 
@@ -347,10 +347,10 @@ export default function BuildProfilePage() {
                 {loading ? (
                   <span className="flex items-center justify-center gap-xs">
                     <span className="w-5 h-5 border-2 border-black border-t-transparent rounded-full animate-spin" />
-                    Generating DNA Badge…
+                    Saving…
                   </span>
                 ) : (
-                  'Generate My DNA Badge'
+                  'Create my fan card'
                 )}
               </button>
 
@@ -367,15 +367,15 @@ export default function BuildProfilePage() {
             <div className="w-full max-w-md z-10 text-center space-y-lg animate-fade-in-up">
               <div className="space-y-xs">
                 <h1 className="font-display-md text-display-md font-black uppercase tracking-tight text-white">
-                  Your Football <span className="text-primary-container">DNA Badge</span>
+                  Your <span className="text-primary-container">fan card</span>
                 </h1>
                 <p className="text-on-surface-variant font-body-md">
-                  Your identity has been sequenced. Welcome to the elite.
+                  Here’s your fan card. Share it, or head to your profile.
                 </p>
               </div>
 
               {/* Badge card */}
-              <div className="relative rounded-3xl border border-primary-container/30 bg-gradient-to-b from-surface-container/80 to-surface-container-lowest/90 p-lg overflow-hidden shadow-[0_0_40px_rgba(198,255,61,0.15)]">
+              <div className="relative rounded-3xl border border-primary-container/30 bg-gradient-to-b from-surface-container/80 to-surface-container-lowest/90 p-lg overflow-hidden">
                 <div className="absolute inset-0 opacity-[0.06] bg-[radial-gradient(circle_at_top,#c6ff3d,transparent_60%)] pointer-events-none" />
                 <div className="relative space-y-md">
                   <div
