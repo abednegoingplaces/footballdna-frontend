@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { Suspense, useState } from 'react'
 import { useAuth } from '@/lib/auth'
+import { PasswordInput } from '@/components/ui'
 import { ApiError } from '@/lib/api'
 
 function AuthCard() {
@@ -25,6 +26,7 @@ function AuthCard() {
   const [username, setUsername] = useState('')
   const [signupEmail, setSignupEmail] = useState('')
   const [signupPassword, setSignupPassword] = useState('')
+  const [confirmPassword, setConfirmPassword] = useState('')
   const [agreed, setAgreed] = useState(false)
 
   function switchTab(tab: 'login' | 'signup') {
@@ -60,6 +62,10 @@ function AuthCard() {
     }
     if (signupPassword.length < 6) {
       setError('Password must be at least 6 characters.')
+      return
+    }
+    if (signupPassword !== confirmPassword) {
+      setError('Passwords don’t match.')
       return
     }
     if (!agreed) {
@@ -180,19 +186,15 @@ function AuthCard() {
                     Forgot Password?
                   </button>
                 </div>
-                <div className="relative group">
-                  <span className="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-on-surface-variant/60 group-focus-within:text-primary-container transition-colors text-[20px]">
-                    lock
-                  </span>
-                  <input
-                    className={inputCls}
-                    placeholder="••••••••"
-                    type="password"
-                    autoComplete="current-password"
-                    value={loginPassword}
-                    onChange={(e) => setLoginPassword(e.target.value)}
-                  />
-                </div>
+                <PasswordInput
+                  className={inputCls}
+                  withLockIcon
+                  placeholder="••••••••"
+                  autoComplete="current-password"
+                  value={loginPassword}
+                  onChange={setLoginPassword}
+                  ariaLabel="Password"
+                />
               </div>
 
               <button
@@ -276,19 +278,34 @@ function AuthCard() {
                 <label className="block font-label-caps text-[11px] text-on-surface-variant uppercase ml-1 tracking-wider">
                   Password
                 </label>
-                <div className="relative group">
-                  <span className="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-on-surface-variant/60 group-focus-within:text-primary-container transition-colors text-[20px]">
-                    lock
-                  </span>
-                  <input
-                    className={inputCls}
-                    placeholder="At least 6 characters"
-                    type="password"
-                    autoComplete="new-password"
-                    value={signupPassword}
-                    onChange={(e) => setSignupPassword(e.target.value)}
-                  />
-                </div>
+                <PasswordInput
+                  className={inputCls}
+                  withLockIcon
+                  placeholder="At least 6 characters"
+                  autoComplete="new-password"
+                  value={signupPassword}
+                  onChange={setSignupPassword}
+                  ariaLabel="Password"
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="block font-label-caps text-[11px] text-on-surface-variant uppercase ml-1 tracking-wider">
+                  Confirm password
+                </label>
+                <PasswordInput
+                  className={inputCls}
+                  withLockIcon
+                  placeholder="Type it again"
+                  autoComplete="new-password"
+                  value={confirmPassword}
+                  onChange={setConfirmPassword}
+                  invalid={confirmPassword.length > 0 && confirmPassword !== signupPassword}
+                  ariaLabel="Confirm password"
+                />
+                {confirmPassword.length > 0 && confirmPassword !== signupPassword && (
+                  <p className="ml-1 text-[12px] text-on-error-container">Passwords don’t match.</p>
+                )}
               </div>
 
               <label className="flex items-start gap-3 px-1 mt-1 cursor-pointer">

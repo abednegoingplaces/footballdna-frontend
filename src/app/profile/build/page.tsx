@@ -4,7 +4,7 @@ import { useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import { teamColor, teamGradient } from '@/lib/teamColors'
 import { leagueName, LEAGUES } from '@/lib/league'
-import { TeamCrest } from '@/components/ui'
+import { PasswordInput, TeamCrest } from '@/components/ui'
 import type { Team } from '@/types'
 import { useAuth } from '@/lib/auth'
 import { api, ApiError } from '@/lib/api'
@@ -37,6 +37,12 @@ export default function BuildProfilePage() {
     rivalry_level: 50,
   })
 
+  const [confirmPassword, setConfirmPassword] = useState('')
+  const accountReady =
+    !!formData.username &&
+    !!formData.email &&
+    formData.password.length >= 6 &&
+    formData.password === confirmPassword
   const accountStep = !isAuthenticated // whether step 1 (account creation) applies
   const totalSteps = accountStep ? 3 : 2
 
@@ -155,13 +161,13 @@ export default function BuildProfilePage() {
                 <p className="text-on-surface-variant font-body-md">Create your fan profile to begin.</p>
               </div>
               <div className="flex flex-col gap-md">
-                {(['username', 'email', 'password'] as const).map((field) => (
+                {(['username', 'email'] as const).map((field) => (
                   <div key={field} className="space-y-xs">
                     <label className="block font-label-caps text-[10px] text-on-surface-variant uppercase tracking-wider pl-1">
                       {field}
                     </label>
                     <input
-                      type={field === 'password' ? 'password' : field === 'email' ? 'email' : 'text'}
+                      type={field === 'email' ? 'email' : 'text'}
                       className="input-ds w-full px-4 py-3 font-body-md rounded-lg bg-surface-container/60 border border-outline-variant/30 focus:border-primary-container"
                       placeholder={`Enter your ${field}`}
                       value={formData[field]}
@@ -169,13 +175,34 @@ export default function BuildProfilePage() {
                     />
                   </div>
                 ))}
+                {(['password', 'confirm'] as const).map((field) => (
+                  <div key={field} className="space-y-xs">
+                    <label className="block font-label-caps text-[10px] text-on-surface-variant uppercase tracking-wider pl-1">
+                      {field === 'password' ? 'password' : 'confirm password'}
+                    </label>
+                    <PasswordInput
+                      className="input-ds w-full px-4 py-3 font-body-md rounded-lg bg-surface-container/60 border border-outline-variant/30 focus:border-primary-container"
+                      placeholder={field === 'password' ? 'At least 6 characters' : 'Type it again'}
+                      autoComplete="new-password"
+                      value={field === 'password' ? formData.password : confirmPassword}
+                      onChange={(v) =>
+                        field === 'password' ? setFormData({ ...formData, password: v }) : setConfirmPassword(v)
+                      }
+                      invalid={field === 'confirm' && confirmPassword.length > 0 && confirmPassword !== formData.password}
+                      ariaLabel={field === 'password' ? 'Password' : 'Confirm password'}
+                    />
+                  </div>
+                ))}
+                {confirmPassword.length > 0 && confirmPassword !== formData.password && (
+                  <p className="pl-1 -mt-sm text-[12px] text-on-error-container">Passwords don’t match.</p>
+                )}
                 <button
                   onClick={() => {
-                    if (formData.username && formData.email && formData.password) setStep(2)
+                    if (accountReady) setStep(2)
                   }}
-                  disabled={!formData.username || !formData.email || !formData.password}
+                  disabled={!accountReady}
                   className={`w-full py-4 mt-md font-montserrat uppercase tracking-wider rounded-lg font-bold text-sm ${
-                    formData.username && formData.email && formData.password
+                    accountReady
                       ? 'btn-primary glow-gold active:scale-[0.98]'
                       : 'bg-surface-variant/40 text-on-surface-variant/45 cursor-not-allowed border border-outline-variant/20'
                   }`}
