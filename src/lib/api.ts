@@ -24,7 +24,7 @@ import type {
 
 export const API_BASE =
   process.env.NEXT_PUBLIC_API_BASE?.replace(/\/$/, '') ||
-  'https://worldcupdna-backend.onrender.com/api/v1'
+  'https://footballdna-backend.onrender.com/api/v1'
 
 const TOKEN_KEY = 'wcdna_token'
 const REFRESH_KEY = 'wcdna_refresh'
