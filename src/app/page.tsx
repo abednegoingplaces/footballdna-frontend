@@ -400,7 +400,7 @@ function TopScorers() {
                 className="relative h-40 flex items-end justify-center overflow-hidden"
                 style={{ background: teamGradient(s.team) }}
               >
-                <PlayerAvatar name={s.player} team={s.team} size={150} className="relative" />
+                <PlayerAvatar name={s.player} team={s.team} nationality={s.nationality} size={150} className="relative" />
                 <span className="absolute top-2 left-3 font-display-md text-[28px] text-white/90">{s.rank}</span>
               </div>
               <div className="p-sm space-y-xs">

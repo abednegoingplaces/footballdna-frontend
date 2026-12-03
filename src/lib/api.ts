@@ -253,9 +253,9 @@ export const api = {
   }) => request<unknown>('/venues/submit', { method: 'POST', body: payload }),
 
   // players
-  playerPhoto: (name: string, team?: string | null) =>
+  playerPhoto: (name: string, team?: string | null, nationality?: string | null) =>
     request<{ photo: string | null }>(`/players/photo/${encodeURIComponent(name)}`, {
-      query: { team },
+      query: { team, nationality },
     }),
   scorers: (limit = 20, league?: League) =>
     request<ScorerList>('/players/scorers', { query: { limit, competition: league } }),
