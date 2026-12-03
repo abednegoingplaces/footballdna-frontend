@@ -2,60 +2,12 @@
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
-import { nationGradient, nationColor } from '@/lib/nationColors'
+import { teamColor, teamGradient } from '@/lib/teamColors'
+import { leagueName, LEAGUES } from '@/lib/league'
+import { TeamCrest } from '@/components/ui'
+import type { Team } from '@/types'
 import { useAuth } from '@/lib/auth'
 import { api, ApiError } from '@/lib/api'
-
-const PLAYERS = [
-  { name: 'HIRVING LOZANO', nation: 'MEXICO' },
-  { name: 'JOSE FAJARDO', nation: 'PANAMA' },
-  { name: 'FRANTZDY PIERROT', nation: 'HAITI' },
-  { name: 'LEANDRO BACUNA', nation: 'CURAÇAO' },
-  { name: 'ALPHONSO DAVIES', nation: 'CANADA' },
-  { name: 'CHRISTIAN PULISIC', nation: 'USA' },
-  { name: 'TAKUMI MINAMINO', nation: 'JAPAN' },
-  { name: 'MEHDI TAREMI', nation: 'IRAN' },
-  { name: 'SON HEUNG-MIN', nation: 'SOUTH KOREA' },
-  { name: 'MATHEW LECKIE', nation: 'AUSTRALIA' },
-  { name: 'AKRAM AFIF', nation: 'QATAR' },
-  { name: 'SALEM AL-DAWSARI', nation: 'SAUDI ARABIA' },
-  { name: 'AYMEN HUSSEIN', nation: 'IRAQ' },
-  { name: 'ELDOR SHOMURODOV', nation: 'UZBEKISTAN' },
-  { name: 'YAZAN AL-NAIMAT', nation: 'JORDAN' },
-  { name: 'ACHRAF HAKIMI', nation: 'MOROCCO' },
-  { name: 'SADIO MANE', nation: 'SENEGAL' },
-  { name: 'MOHAMED SALAH', nation: 'EGYPT' },
-  { name: 'YASSINE MERIAH', nation: 'TUNISIA' },
-  { name: 'RIYAD MAHREZ', nation: 'ALGERIA' },
-  { name: 'PERCY TAU', nation: 'SOUTH AFRICA' },
-  { name: 'SEBASTIEN HALLER', nation: 'IVORY COAST' },
-  { name: 'MOHAMMED KUDUS', nation: 'GHANA' },
-  { name: 'CHANCEL MBEMBA', nation: 'DR CONGO' },
-  { name: 'JULIO TAVARES', nation: 'CAPE VERDE' },
-  { name: 'LIONEL MESSI', nation: 'ARGENTINA' },
-  { name: 'VINICIUS JR', nation: 'BRAZIL' },
-  { name: 'JAMES RODRIGUEZ', nation: 'COLOMBIA' },
-  { name: 'ENNER VALENCIA', nation: 'ECUADOR' },
-  { name: 'DARWIN NUNEZ', nation: 'URUGUAY' },
-  { name: 'MIGUEL ALMIRON', nation: 'PARAGUAY' },
-  { name: 'CHRIS WOOD', nation: 'NEW ZEALAND' },
-  { name: 'KYLIAN MBAPPE', nation: 'FRANCE' },
-  { name: 'LAMINE YAMAL', nation: 'SPAIN' },
-  { name: 'HARRY KANE', nation: 'ENGLAND' },
-  { name: 'CRISTIANO RONALDO', nation: 'PORTUGAL' },
-  { name: 'JAMAL MUSIALA', nation: 'GERMANY' },
-  { name: 'VIRGIL VAN DIJK', nation: 'NETHERLANDS' },
-  { name: 'KEVIN DE BRUYNE', nation: 'BELGIUM' },
-  { name: 'LUKA MODRIC', nation: 'CROATIA' },
-  { name: 'GRANIT XHAKA', nation: 'SWITZERLAND' },
-  { name: 'MARCEL SABITZER', nation: 'AUSTRIA' },
-  { name: 'ANDY ROBERTSON', nation: 'SCOTLAND' },
-  { name: 'ERLING HAALAND', nation: 'NORWAY' },
-  { name: 'VIKTOR GYOKERES', nation: 'SWEDEN' },
-  { name: 'HAKAN CALHANOGLU', nation: 'TURKEY' },
-  { name: 'PATRIK SCHICK', nation: 'CZECHIA' },
-  { name: 'EDIN DZEKO', nation: 'BOSNIA AND HERZEGOVINA' },
-]
 
 const TACTICS = [
   { id: 'TIKI-TAKA', desc: 'Pass, move, dominate' },
@@ -79,6 +31,8 @@ export default function BuildProfilePage() {
     email: '',
     password: '',
     favorite_team: '',
+    favorite_team_crest: '' as string | null,
+    favorite_competition: 'PL',
     tactical_style: '',
     rivalry_level: 50,
   })
@@ -90,18 +44,36 @@ export default function BuildProfilePage() {
     if (!authLoading && isAuthenticated && step === 1) setStep(2)
   }, [authLoading, isAuthenticated, step])
 
+  // Clubs for the league chosen in step 2.
+  const [teams, setTeams] = useState<Team[]>([])
+  const [teamsLoading, setTeamsLoading] = useState(false)
+  const [teamsError, setTeamsError] = useState('')
+  useEffect(() => {
+    if (step !== 2) return
+    setTeamsLoading(true)
+    setTeamsError('')
+    api
+      .teams(formData.favorite_competition)
+      .then((list) => setTeams([...list].sort((a, b) => a.name.localeCompare(b.name))))
+      .catch(() => setTeamsError('Could not load clubs. Try again in a moment.'))
+      .finally(() => setTeamsLoading(false))
+  }, [step, formData.favorite_competition])
+
+  const interests = () => ({
+    favorite_team: formData.favorite_team,
+    favorite_team_crest: formData.favorite_team_crest,
+    favorite_competition: formData.favorite_competition,
+    tactical_style: formData.tactical_style,
+    rivalry_level: formData.rivalry_level,
+  })
+
   async function finish() {
     setLoading(true)
     setError('')
     try {
       if (isAuthenticated) {
         // Existing user — just persist their DNA choices.
-        const updated = await api.updateInterests({
-          favorite_team: formData.favorite_team,
-          tactical_style: formData.tactical_style,
-          rivalry_level: formData.rivalry_level,
-        })
-        setUser(updated)
+        setUser(await api.updateInterests(interests()))
       } else {
         // New user — register with the DNA captured in this flow.
         await register({
@@ -112,9 +84,11 @@ export default function BuildProfilePage() {
           tactical_style: formData.tactical_style,
           rivalry_level: formData.rivalry_level,
         })
+        // Registration only takes the basics; save the club crest and league too.
+        setUser(await api.updateInterests(interests()))
       }
       // Reveal the generated DNA badge before sending them to their profile.
-      setDnaCode(`WC-DNA-${Math.floor(1000 + Math.random() * 9000)}-${formData.favorite_team.slice(0, 1).toUpperCase() || 'X'}`)
+      setDnaCode(`FB-DNA-${Math.floor(1000 + Math.random() * 9000)}-${formData.favorite_team.slice(0, 1).toUpperCase() || 'X'}`)
       setStep(4)
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Something went wrong. Please try again.')
@@ -124,7 +98,7 @@ export default function BuildProfilePage() {
   }
 
   function shareBadge() {
-    const text = `My Football DNA: ${formData.favorite_team} supporter · ${formData.tactical_style} · ${dnaCode} — built on WorldCupDNA`
+    const text = `My Football DNA: ${formData.favorite_team} supporter · ${formData.tactical_style} · ${dnaCode} — built on FootballDNA`
     if (typeof navigator !== 'undefined' && navigator.share) {
       navigator.share({ title: 'My Football DNA', text }).catch(() => {})
     } else if (typeof navigator !== 'undefined') {
@@ -145,7 +119,7 @@ export default function BuildProfilePage() {
       <header className="fixed top-0 w-full z-50 bg-surface/80 backdrop-blur-xl border-b border-outline-variant/30 shadow-[0_0_20px_rgba(255,215,0,0.1)]">
         <div className="flex justify-between items-center px-gutter py-md max-w-container-max mx-auto">
           <Link href="/" className="font-display-md text-headline-md font-black tracking-tighter text-primary-container">
-            WorldCupDNA
+            FootballDNA
           </Link>
           {!isAuthenticated && (
             <Link
@@ -223,42 +197,68 @@ export default function BuildProfilePage() {
                   Who Do You Ride With?
                 </h1>
                 <p className="text-primary-container font-montserrat text-xs uppercase tracking-widest font-black">
-                  Select Your Nation
+                  Pick Your League, Then Your Club
                 </p>
               </div>
 
+              <div className="flex gap-xs overflow-x-auto no-scrollbar justify-start md:justify-center mb-6">
+                {LEAGUES.map((l) => (
+                  <button
+                    key={l.code}
+                    type="button"
+                    onClick={() => setFormData({ ...formData, favorite_competition: l.code })}
+                    className={`shrink-0 px-md py-xs rounded-full border font-label-caps text-[11px] uppercase tracking-wider transition-all ${
+                      formData.favorite_competition === l.code
+                        ? 'bg-primary-container text-on-primary-fixed border-primary-container font-bold'
+                        : 'border-outline-variant/30 text-on-surface-variant hover:text-on-surface'
+                    }`}
+                  >
+                    {leagueName(l.code)}
+                  </button>
+                ))}
+              </div>
+
+              {teamsError && <p className="text-on-error-container text-center text-sm mb-4">{teamsError}</p>}
+
               <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 flex-grow overflow-y-auto pb-28 max-h-[60vh] no-scrollbar">
-                {PLAYERS.map((p) => {
-                  const isSelected = formData.favorite_team === p.nation
-                  return (
-                    <button
-                      key={p.nation}
-                      type="button"
-                      onClick={() => setFormData({ ...formData, favorite_team: p.nation })}
-                      className={`ds-card relative overflow-hidden text-left transition-all hover:scale-[1.02] border border-outline-variant/30 ${
-                        isSelected
-                          ? 'ring-2 ring-primary-container shadow-[0_0_20px_rgba(233,196,0,0.3)] border-primary-container'
-                          : 'hover:bg-white/[0.02]'
-                      }`}
-                    >
-                      <div className="h-20 flex items-end p-3 relative" style={{ background: nationGradient(p.nation) }}>
-                        <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
-                        <span className="font-display-md text-xs font-black text-white uppercase relative z-10 tracking-widest">
-                          {p.nation.slice(0, 3)}
-                        </span>
-                      </div>
-                      <div className="p-3 bg-surface-container/40">
-                        <p className="font-montserrat text-xs font-black uppercase text-white truncate">{p.nation}</p>
-                        <p className="font-label-caps text-[10px] text-on-surface-variant truncate mt-0.5">{p.name}</p>
-                      </div>
-                      {isSelected && (
-                        <div className="absolute top-2 right-2 w-6 h-6 bg-primary-container rounded-full flex items-center justify-center text-black text-xs font-black shadow-lg">
-                          ✓
-                        </div>
-                      )}
-                    </button>
-                  )
-                })}
+                {teamsLoading
+                  ? Array.from({ length: 8 }).map((_, i) => (
+                      <div key={i} className="ds-card h-[120px] animate-pulse border border-outline-variant/20" />
+                    ))
+                  : teams.map((t) => {
+                      const isSelected = formData.favorite_team === t.name
+                      return (
+                        <button
+                          key={t.id}
+                          type="button"
+                          onClick={() =>
+                            setFormData({ ...formData, favorite_team: t.name, favorite_team_crest: t.crest ?? null })
+                          }
+                          className={`ds-card relative overflow-hidden text-left transition-all hover:scale-[1.02] border border-outline-variant/30 ${
+                            isSelected
+                              ? 'ring-2 ring-primary-container shadow-[0_0_20px_rgba(233,196,0,0.3)] border-primary-container'
+                              : 'hover:bg-white/[0.02]'
+                          }`}
+                        >
+                          <div className="h-20 flex items-center justify-center relative" style={{ background: teamGradient(t.name) }}>
+                            <TeamCrest name={t.name} crest={t.crest} size={48} className="relative z-10 drop-shadow" />
+                          </div>
+                          <div className="p-3 bg-surface-container/40">
+                            <p className="font-montserrat text-xs font-black uppercase text-white truncate">
+                              {t.short_name || t.name}
+                            </p>
+                            <p className="font-label-caps text-[10px] text-on-surface-variant truncate mt-0.5">
+                              {leagueName(formData.favorite_competition)}
+                            </p>
+                          </div>
+                          {isSelected && (
+                            <div className="absolute top-2 right-2 w-6 h-6 bg-primary-container rounded-full flex items-center justify-center text-black text-xs font-black shadow-lg">
+                              ✓
+                            </div>
+                          )}
+                        </button>
+                      )
+                    })}
               </div>
 
               <div className="fixed bottom-16 md:bottom-0 left-0 right-0 p-gutter bg-background/95 backdrop-blur-md border-t border-outline-variant/30 flex flex-col items-center gap-sm z-40">
@@ -378,9 +378,13 @@ export default function BuildProfilePage() {
                 <div className="relative space-y-md">
                   <div
                     className="w-20 h-20 mx-auto rounded-full border-2 flex items-center justify-center font-black text-2xl text-white uppercase"
-                    style={{ background: nationGradient(formData.favorite_team), borderColor: nationColor(formData.favorite_team) }}
+                    style={{ background: teamGradient(formData.favorite_team), borderColor: teamColor(formData.favorite_team) }}
                   >
-                    {displayName.slice(0, 2)}
+                    {formData.favorite_team_crest ? (
+                      <TeamCrest name={formData.favorite_team} crest={formData.favorite_team_crest} size={52} />
+                    ) : (
+                      displayName.slice(0, 2)
+                    )}
                   </div>
                   <div>
                     <p className="font-display-md text-headline-lg font-black text-white">{displayName}</p>

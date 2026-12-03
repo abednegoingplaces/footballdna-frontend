@@ -5,11 +5,16 @@ import Link from 'next/link'
 import { SiteShell } from '@/components/layout/SiteShell'
 import { api, ApiError } from '@/lib/api'
 import { useAuth } from '@/lib/auth'
-import { nationColor, nationGradient } from '@/lib/nationColors'
+import { teamColor, teamGradient } from '@/lib/teamColors'
+import { leagueName, useLeague } from '@/lib/league'
 import type { Leaderboard, LeaderboardRow } from '@/types'
 
 export default function LeaderboardPage() {
   const { user, loading: authLoading } = useAuth()
+  const { league, leagues } = useLeague()
+  // 'ALL' = global board across every league; otherwise one league's points.
+  const [scope, setScope] = useState<string>('ALL')
+  const scopeLeague = scope === 'ALL' ? undefined : scope
   const [data, setData] = useState<Leaderboard | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -18,13 +23,13 @@ export default function LeaderboardPage() {
     setLoading(true)
     setError(null)
     try {
-      setData(await api.leaderboard(100))
+      setData(await api.leaderboard(100, scopeLeague))
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Could not load the leaderboard.')
     } finally {
       setLoading(false)
     }
-  }, [])
+  }, [scopeLeague])
 
   useEffect(() => {
     if (!authLoading) load()
@@ -40,11 +45,30 @@ export default function LeaderboardPage() {
     <SiteShell>
       <div className="px-gutter max-w-container-max mx-auto pt-lg">
         <h1 className="font-display-md text-display-md text-primary-container font-black uppercase tracking-tight">
-          Global Leaderboard
+          {scopeLeague ? `${leagueName(scopeLeague)} Leaderboard` : 'Global Leaderboard'}
         </h1>
         <p className="font-body-lg text-body-lg text-on-surface-variant mt-xs">
-          {data ? `${data.total.toLocaleString()} fans competing worldwide.` : 'Live fan rankings.'}
+          {data
+            ? scopeLeague
+              ? `${data.total.toLocaleString()} fans with points in ${leagueName(scopeLeague)}.`
+              : `${data.total.toLocaleString()} fans competing across every league.`
+            : 'Live fan rankings.'}
         </p>
+        <div className="flex gap-xs overflow-x-auto no-scrollbar mt-md">
+          {['ALL', ...leagues.map((l) => l.code)].map((code) => (
+            <button
+              key={code}
+              onClick={() => setScope(code)}
+              className={`shrink-0 px-md py-xs rounded-full border font-label-caps text-[11px] uppercase tracking-wider transition-all cursor-pointer ${
+                scope === code
+                  ? 'bg-primary-container text-on-primary-fixed border-primary-container font-bold'
+                  : 'border-outline-variant/30 text-on-surface-variant hover:text-on-surface'
+              } ${code === league && scope !== code ? 'border-primary-container/40' : ''}`}
+            >
+              {code === 'ALL' ? 'All leagues' : leagueName(code)}
+            </button>
+          ))}
+        </div>
       </div>
 
       <div className="px-gutter max-w-container-max mx-auto py-lg space-y-lg">
@@ -144,7 +168,7 @@ function PodiumCard({ row, isMe }: { row: LeaderboardRow; isMe: boolean }) {
       )}
       <div
         className="w-14 h-14 rounded-full flex items-center justify-center font-black text-on-background uppercase border-2"
-        style={{ background: nationGradient(team), borderColor: nationColor(team) }}
+        style={{ background: teamGradient(team), borderColor: teamColor(team) }}
       >
         {row.username.slice(0, 2)}
       </div>
@@ -191,7 +215,7 @@ function Row({
       </span>
       <div
         className="w-9 h-9 rounded-full flex items-center justify-center text-xs font-black text-on-background uppercase shrink-0"
-        style={{ background: nationGradient(team) }}
+        style={{ background: teamGradient(team) }}
       >
         {row.username.slice(0, 2)}
       </div>

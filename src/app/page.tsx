@@ -4,29 +4,40 @@ import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import { SiteHeader, MobileNav } from '@/components/layout/SiteShell'
 import { TeamCrest } from '@/components/ui'
-import { nationGradient, nationFlag } from '@/lib/nationColors'
+import { nationFlag } from '@/lib/nationColors'
+import { teamGradient } from '@/lib/teamColors'
+import { leagueName, matchLabel } from '@/lib/league'
 import { api } from '@/lib/api'
 import { matchTime } from '@/lib/format'
 import type { Match } from '@/types'
 
 const FEATURED_PLAYERS = [
-  { name: 'LIONEL MESSI', nation: 'ARGENTINA', role: 'Forward' },
-  { name: 'KYLIAN MBAPPE', nation: 'FRANCE', role: 'Forward' },
-  { name: 'VINICIUS JR', nation: 'BRAZIL', role: 'Winger' },
-  { name: 'CHRISTIAN PULISIC', nation: 'USA', role: 'Midfielder' },
-  { name: 'SON HEUNG-MIN', nation: 'SOUTH KOREA', role: 'Forward' },
-  { name: 'MOHAMED SALAH', nation: 'EGYPT', role: 'Winger' },
+  { name: 'ERLING HAALAND', club: 'Manchester City', nation: 'NORWAY', role: 'Forward' },
+  { name: 'MOHAMED SALAH', club: 'Liverpool', nation: 'EGYPT', role: 'Winger' },
+  { name: 'BUKAYO SAKA', club: 'Arsenal', nation: 'ENGLAND', role: 'Winger' },
+  { name: 'KYLIAN MBAPPE', club: 'Real Madrid', nation: 'FRANCE', role: 'Forward' },
+  { name: 'LAMINE YAMAL', club: 'Barcelona', nation: 'SPAIN', role: 'Winger' },
+  { name: 'HARRY KANE', club: 'Bayern', nation: 'ENGLAND', role: 'Forward' },
 ]
-
-const KICKOFF = new Date('2026-06-11T00:00:00')
 
 export default function Home() {
   const [countdown, setCountdown] = useState({ days: '00', hours: '00', minutes: '00', seconds: '00' })
   const [live, setLive] = useState(false)
+  // Countdown targets the next scheduled fixture in any league we follow.
+  const [nextMatch, setNextMatch] = useState<Match | null>(null)
 
   useEffect(() => {
+    api
+      .upcoming(1)
+      .then((res) => setNextMatch(res.matches[0] ?? null))
+      .catch(() => {})
+  }, [])
+
+  useEffect(() => {
+    const kickoff = nextMatch?.match_date ? new Date(nextMatch.match_date) : null
     const tick = () => {
-      const diff = KICKOFF.getTime() - Date.now()
+      if (!kickoff) return
+      const diff = kickoff.getTime() - Date.now()
       if (diff <= 0) {
         setLive(true)
         setCountdown({ days: '00', hours: '00', minutes: '00', seconds: '00' })
@@ -46,7 +57,7 @@ export default function Home() {
     tick()
     const interval = setInterval(tick, 1000)
     return () => clearInterval(interval)
-  }, [])
+  }, [nextMatch])
 
   return (
     <div className="flex flex-col min-h-screen pb-16 md:pb-0 bg-background text-on-background">
@@ -57,7 +68,7 @@ export default function Home() {
         <section className="relative w-full min-h-[90vh] flex items-center overflow-hidden">
           {/* Background layers */}
           <div className="absolute inset-0 z-0">
-            <img alt="World Cup Stadium Energy" className="w-full h-full object-cover" src="/images/heroes/hero-stadium.jpg" />
+            <img alt="Stadium under the lights" className="w-full h-full object-cover" src="/images/heroes/hero-stadium.jpg" />
             <div className="absolute inset-0 bg-background/55" />
             <div className="absolute inset-0 bg-gradient-to-b from-background/70 via-transparent to-background" />
             <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_0%,rgba(10,10,10,0.65)_100%)]" />
@@ -72,7 +83,7 @@ export default function Home() {
                   <span className="relative inline-flex rounded-full h-2 w-2 bg-secondary-fixed" />
                 </span>
                 <span className="font-label-caps text-label-caps text-secondary-fixed">
-                  {live ? 'TOURNAMENT LIVE' : '2026 ROADMAP LIVE'}
+                  {live ? 'MATCHES LIVE NOW' : '2026/27 SEASON LIVE'}
                 </span>
               </div>
 
@@ -86,8 +97,8 @@ export default function Home() {
 
               {/* Subtitle */}
               <p className="font-body-lg text-body-lg text-on-surface-variant max-w-xl leading-relaxed">
-                Build your fan profile. Predict match scores. Climb the global leaderboard.
-                Join the world&apos;s biggest football community for World Cup 2026.
+                Pick your club. Predict every matchday across the Premier League, Champions League
+                and Europe&apos;s top leagues. Climb the leaderboard all season long.
               </p>
 
               {/* CTA buttons */}
@@ -109,11 +120,11 @@ export default function Home() {
 
               {/* Quick stats */}
               <div className="flex items-center gap-lg pt-sm">
-                <QuickStat value="48" label="Teams" />
+                <QuickStat value="6" label="Leagues" />
                 <div className="w-px h-8 bg-outline-variant/30" />
-                <QuickStat value="104" label="Matches" />
+                <QuickStat value="130+" label="Clubs" />
                 <div className="w-px h-8 bg-outline-variant/30" />
-                <QuickStat value="3" label="Host Nations" />
+                <QuickStat value="Weekly" label="Matchdays" />
               </div>
             </div>
           </div>
@@ -131,7 +142,7 @@ export default function Home() {
                   Your <span className="text-primary-container">Toolkit</span>
                 </h2>
                 <p className="font-body-lg text-body-lg text-on-surface-variant mt-xs">
-                  Everything you need for the ultimate World Cup experience
+                  Everything you need to follow your club all season
                 </p>
               </div>
             </div>
@@ -140,7 +151,7 @@ export default function Home() {
                 href="/profile/build"
                 icon="dns"
                 title="Fan DNA Profile"
-                body="Create your unique fan identity. Track stats across every tournament and earn legendary badges."
+                body="Create your fan identity around your club. Show your colours, your tactics and your rivalry level."
                 cta="Explore Genome"
                 accent="gold"
                 delay={1}
@@ -149,7 +160,7 @@ export default function Home() {
                 href="/predictions"
                 icon="sports_soccer"
                 title="Match Predictions"
-                body="Put your football IQ to the test. Predict outcomes and exact scores to climb the global ranks."
+                body="Put your football IQ to the test every matchday. Predict scores to top your league and the global ranks."
                 cta="Make Picks"
                 accent="green"
                 delay={2}
@@ -158,7 +169,7 @@ export default function Home() {
                 href="/venues"
                 icon="location_on"
                 title="Watch Party Finder"
-                body="Join the roar of the crowd. Find official fan zones and local watch parties in every host city."
+                body="Join the roar of the crowd. Find sports bars and fan watch parties for the big games near you."
                 cta="Find a Zone"
                 accent="gold"
                 delay={3}
@@ -175,13 +186,13 @@ export default function Home() {
                 <h2 className="font-display-md text-display-md text-on-background font-black uppercase tracking-tight">
                   Star <span className="text-primary-container">Players</span>
                 </h2>
-                <p className="font-body-lg text-body-lg text-on-surface-variant">The faces of World Cup 2026</p>
+                <p className="font-body-lg text-body-lg text-on-surface-variant">The faces of the 2026/27 season</p>
               </div>
               <Link
                 href="/profile/build"
                 className="font-label-caps text-label-caps font-bold uppercase tracking-wider text-primary-container hover:underline flex items-center gap-xs"
               >
-                Pick Your Nation <span className="material-symbols-outlined text-[16px]">arrow_forward</span>
+                Pick Your Club <span className="material-symbols-outlined text-[16px]">arrow_forward</span>
               </Link>
             </div>
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-md">
@@ -193,7 +204,7 @@ export default function Home() {
                 >
                   <div
                     className="h-24 w-full relative flex items-center justify-center"
-                    style={{ background: nationGradient(player.nation) }}
+                    style={{ background: teamGradient(player.club) }}
                   >
                     <span className="text-[40px] leading-none drop-shadow-[0_2px_6px_rgba(0,0,0,0.5)] select-none">
                       {nationFlag(player.nation)}
@@ -205,7 +216,7 @@ export default function Home() {
                       {player.name}
                     </p>
                     <div className="flex items-center justify-between">
-                      <span className="font-label-caps text-[9px] text-on-surface-variant uppercase truncate">{player.nation}</span>
+                      <span className="font-label-caps text-[9px] text-on-surface-variant uppercase truncate">{player.club}</span>
                       <span className="font-label-caps text-[9px] text-primary-container/70">{player.role}</span>
                     </div>
                   </div>
@@ -231,17 +242,19 @@ export default function Home() {
           <div className="relative z-10 max-w-container-max mx-auto px-gutter text-center space-y-lg">
             <div className="space-y-sm">
               <h2 className="font-display-md text-display-md text-on-background font-black">
-                {live ? (
-                  <>The tournament is <span className="text-secondary-fixed">LIVE</span></>
+                {live || !nextMatch ? (
+                  <>Every matchday, <span className="text-secondary-fixed">all season</span></>
                 ) : (
-                  <>Tournament kicks off <span className="text-primary-container">June 11</span></>
+                  <>Next kick-off: <span className="text-primary-container">{nextMatch.home_team} vs {nextMatch.away_team}</span></>
                 )}
               </h2>
               <p className="font-body-lg text-body-lg text-on-surface-variant max-w-lg mx-auto">
-                {live ? 'Catch every match as it happens.' : 'The 2026 World Cup awaits. Are you ready?'}
+                {nextMatch && !live
+                  ? `${leagueName(nextMatch.competition_code)}. Get your prediction in before kick-off.`
+                  : 'Catch every match as it happens.'}
               </p>
             </div>
-            {!live && (
+            {!live && nextMatch && (
               <div className="grid grid-cols-2 md:grid-cols-4 gap-md md:gap-lg max-w-2xl mx-auto">
                 {(['days', 'hours', 'minutes', 'seconds'] as const).map((unit) => (
                   <div key={unit} className="flex flex-col items-center gap-xs">
@@ -261,7 +274,7 @@ export default function Home() {
                 className="inline-flex items-center gap-sm bg-primary-container text-on-primary-fixed px-lg py-md rounded-xl font-label-caps text-label-caps font-black tracking-widest uppercase hover:shadow-[0_0_30px_rgba(233,196,0,0.4)] transition-all active:scale-95"
               >
                 <span className="material-symbols-outlined text-[20px]">calendar_month</span>
-                {live ? "See Today's Matches" : 'View Full Schedule'}
+                {live ? "See Today's Matches" : 'View Fixtures'}
               </Link>
             </div>
           </div>
@@ -273,16 +286,15 @@ export default function Home() {
         <div className="max-w-container-max mx-auto px-gutter">
           <div className="flex flex-col md:flex-row justify-between items-center gap-lg">
             <div className="flex flex-col items-center md:items-start gap-xs">
-              <span className="font-headline-md text-headline-md text-primary-container font-black">WorldCupDNA</span>
+              <span className="font-headline-md text-headline-md text-primary-container font-black">FootballDNA</span>
               <p className="font-body-md text-body-md text-on-surface-variant">
-                © 2026 WorldCupDNA. All Rights Reserved.
+                © 2026 FootballDNA. All Rights Reserved.
               </p>
             </div>
             <div className="flex flex-wrap justify-center gap-md">
               <Link className="font-body-md text-[13px] text-on-surface-variant hover:text-secondary-fixed transition-colors" href="#">Terms of Service</Link>
               <Link className="font-body-md text-[13px] text-on-surface-variant hover:text-secondary-fixed transition-colors" href="#">Privacy Policy</Link>
               <Link className="font-body-md text-[13px] text-on-surface-variant hover:text-secondary-fixed transition-colors" href="#">Fan Support</Link>
-              <Link className="font-body-md text-[13px] text-on-surface-variant hover:text-secondary-fixed transition-colors" href="https://www.fifa.com" target="_blank" rel="noopener noreferrer">Official FIFA Site</Link>
             </div>
           </div>
         </div>
@@ -416,7 +428,7 @@ function LiveStrip() {
                 </div>
                 {/* Status/Time Footer */}
                 <div className="flex justify-between items-center font-label-caps text-[9px] text-on-surface-variant uppercase border-t border-outline-variant/10 pt-xs mt-xs">
-                  <span>{m.status === 'live' ? 'LIVE' : m.group_name || m.stage || ''}</span>
+                  <span className="truncate">{m.status === 'live' ? 'LIVE' : matchLabel(m)}</span>
                   <span className="text-secondary-fixed font-bold">{showScore ? '' : matchTime(m.match_date)}</span>
                 </div>
               </Link>

@@ -403,7 +403,7 @@ export default function AuthPage() {
           href="/"
           className="font-display-md text-headline-md font-black tracking-tighter text-primary-container uppercase"
         >
-          WorldCupDNA
+          FootballDNA
         </Link>
         <Link
           href="/"
@@ -424,7 +424,7 @@ export default function AuthPage() {
       {/* Footer */}
       <footer className="w-full py-md text-center border-t border-outline-variant/10 bg-surface-container-lowest/80 backdrop-blur-md">
         <p className="font-label-caps text-[11px] text-on-surface-variant/40 tracking-wider">
-          Official WorldCupDNA Fan Network © 2026
+          FootballDNA Fan Network © 2026
         </p>
       </footer>
     </div>

@@ -34,7 +34,7 @@ export function SiteHeader() {
           href="/"
           className="font-display-md text-[20px] md:text-[24px] font-black tracking-tighter text-primary-container shrink-0"
         >
-          WorldCupDNA
+          FootballDNA
         </Link>
 
         <nav className="hidden md:flex items-center gap-md">

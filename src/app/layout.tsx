@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Anton, Hanken_Grotesk, Montserrat, Inter, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { AuthProvider } from "@/lib/auth";
+import { LeagueProvider } from "@/lib/league";
 
 const anton = Anton({
   weight: "400",
@@ -34,8 +35,8 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "WorldCupDNA | One Dream, One World",
-  description: "Build your fan profile, predict match scores, climb the leaderboard, and find watch parties for FIFA World Cup 2026.",
+  title: "FootballDNA | Your Club. Your Calls. All Season.",
+  description: "Build your club fan profile, predict Premier League, Champions League and top European league scores, climb the leaderboard, and find watch parties near you.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -50,7 +51,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         />
       </head>
       <body className="bg-background text-on-background font-inter max-w-screen overflow-x-hidden">
-        <AuthProvider>{children}</AuthProvider>
+        <AuthProvider>
+          <LeagueProvider>{children}</LeagueProvider>
+        </AuthProvider>
       </body>
     </html>
   );

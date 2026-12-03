@@ -67,7 +67,7 @@ export default function VenuesPage() {
               Watch Parties
             </h1>
             <p className="font-body-md text-body-md text-on-surface-variant mt-xs">
-              Find fan zones and sports bars showing the World Cup near you.
+              Find fan zones and sports bars showing the big games near you.
             </p>
           </div>
           <div className="relative w-full group">

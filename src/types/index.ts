@@ -7,6 +7,8 @@ export interface User {
   full_name?: string | null
   avatar_url?: string | null
   favorite_team?: string | null
+  favorite_team_crest?: string | null
+  favorite_competition?: string | null
   tactical_style?: string | null
   rivalry_level?: number | null
   total_points: number
@@ -26,6 +28,8 @@ export type MatchStatus = 'scheduled' | 'live' | 'finished' | string
 
 export interface Match {
   id: string
+  competition_code?: string | null
+  season?: string | null
   home_team: string
   home_team_code?: string | null
   home_team_crest?: string | null
@@ -60,6 +64,22 @@ export interface StandingRow {
   goals_against: number
   goal_difference: number
   points: number
+}
+
+export interface Competition {
+  code: string
+  name: string
+  emblem?: string | null
+  area?: string | null
+  current_matchday?: number | null
+}
+
+export interface Team {
+  id: number
+  name: string
+  short_name?: string | null
+  code?: string | null
+  crest?: string | null
 }
 
 export interface GroupStanding {
