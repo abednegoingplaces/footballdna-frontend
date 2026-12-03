@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 import { Suspense, useState } from 'react'
 import { api, ApiError } from '@/lib/api'
-import { PasswordInput } from '@/components/ui'
+import { PasswordInput, SlowLoadingNote } from '@/components/ui'
 import { AuthLayout, authInputCls, authLabelCls } from '@/components/auth/AuthLayout'
 
 function ResetForm() {
@@ -70,6 +70,7 @@ function ResetForm() {
       <button type="submit" disabled={loading} className="w-full btn-primary py-3 rounded-full font-bold disabled:opacity-60 cursor-pointer">
         {loading ? 'Saving…' : 'Set new password'}
       </button>
+      <SlowLoadingNote loading={loading} afterMs={5000} />
     </form>
   )
 }

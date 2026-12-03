@@ -9,7 +9,7 @@ import { useRouter, useSearchParams } from 'next/navigation'
 import { Suspense, useEffect, useState } from 'react'
 import { useAuth } from '@/lib/auth'
 import { api, ApiError } from '@/lib/api'
-import { PasswordInput } from '@/components/ui'
+import { PasswordInput, SlowLoadingNote } from '@/components/ui'
 import { Logo } from '@/components/brand/Logo'
 import { GoogleSignInButton, LastUsedBadge } from '@/components/GoogleSignInButton'
 import { UsernameStatus } from '@/components/auth/UsernameStatus'
@@ -234,6 +234,7 @@ function AuthForm() {
             >
               {loading ? 'Please wait…' : mode === 'login' ? 'Sign in' : 'Create account'}
             </button>
+            <SlowLoadingNote loading={loading} afterMs={5000} />
             {!googleAvailable && lastMethod === 'email' && <LastUsedBadge />}
           </div>
         </form>

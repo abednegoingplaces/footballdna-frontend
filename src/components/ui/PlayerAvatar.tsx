@@ -36,16 +36,26 @@ function lookup(name: string, team?: string | null, nationality?: string | null)
 export function PlayerAvatar({ name, team, nationality, size = 64, className = '' }: PlayerAvatarProps) {
   const [photo, setPhoto] = useState<string | null>(null)
   const [failed, setFailed] = useState(false)
+  const [looking, setLooking] = useState(true)
 
   useEffect(() => {
     let live = true
-    lookup(name, team, nationality).then((p) => live && setPhoto(p))
+    setLooking(true)
+    lookup(name, team, nationality).then((p) => {
+      if (!live) return
+      setPhoto(p)
+      setLooking(false)
+    })
     return () => {
       live = false
     }
   }, [name, team, nationality])
 
   const box = { width: size, height: size }
+  // Still finding the photo: show a placeholder, not initials (which read as "no photo").
+  if (looking) {
+    return <div aria-hidden style={box} className={`animate-pulse rounded-lg bg-white/10 ${className}`} />
+  }
   if (photo && !failed) {
     return (
       // eslint-disable-next-line @next/next/no-img-element

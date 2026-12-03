@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react'
 import Link from 'next/link'
 import { SiteShell } from '@/components/layout/SiteShell'
 import { api, ApiError } from '@/lib/api'
+import { SlowLoadingNote } from '@/components/ui'
 import { useAuth } from '@/lib/auth'
 import { teamColor, teamGradient } from '@/lib/teamColors'
 import { leagueName, useLeague } from '@/lib/league'
@@ -88,6 +89,7 @@ export default function LeaderboardPage() {
               ))}
             </div>
             <div className="glass-card rounded-2xl h-80 animate-pulse" />
+            <SlowLoadingNote loading />
           </div>
         ) : rows.length === 0 ? (
           <div className="glass-card rounded-2xl p-xl text-center max-w-lg mx-auto space-y-sm">

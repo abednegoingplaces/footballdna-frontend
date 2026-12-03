@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import { SiteShell } from '@/components/layout/SiteShell'
 import { LeagueSwitcher } from '@/components/layout/LeagueSwitcher'
-import { TeamCrest } from '@/components/ui'
+import { TeamCrest, SlowLoadingNote } from '@/components/ui'
 import { api, ApiError } from '@/lib/api'
 import { useAuth } from '@/lib/auth'
 import { matchKickoff } from '@/lib/format'
@@ -280,6 +280,9 @@ function SkeletonGrid() {
       {Array.from({ length: 4 }).map((_, i) => (
         <div key={i} className="glass-card rounded-2xl p-lg h-44 animate-pulse" />
       ))}
+      <div className="lg:col-span-2">
+        <SlowLoadingNote loading />
+      </div>
     </div>
   )
 }

@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import { SiteHeader, MobileNav, SiteFooter } from '@/components/layout/SiteShell'
-import { PlayerAvatar, TeamCrest } from '@/components/ui'
+import { PlayerAvatar, Skeleton, SlowLoadingNote, TeamCrest } from '@/components/ui'
 import { teamGradient } from '@/lib/teamColors'
 import { leagueName, matchLabel, useLeague } from '@/lib/league'
 import { api } from '@/lib/api'
@@ -16,12 +16,14 @@ export default function Home() {
   const [live, setLive] = useState(false)
   // Countdown targets the next scheduled fixture in any league we follow.
   const [nextMatch, setNextMatch] = useState<Match | null>(null)
+  const [nextLoading, setNextLoading] = useState(true)
 
   useEffect(() => {
     api
       .upcoming(1)
       .then((res) => setNextMatch(res.matches[0] ?? null))
       .catch(() => {})
+      .finally(() => setNextLoading(false))
   }, [])
 
   useEffect(() => {
@@ -160,7 +162,9 @@ export default function Home() {
           <div className="relative z-10 max-w-container-max mx-auto px-gutter text-center space-y-lg">
             <div className="space-y-sm">
               <h2 className="font-display-md text-display-md text-on-background font-black">
-                {live || !nextMatch ? (
+                {nextLoading ? (
+                  <Skeleton className="h-12 w-72 mx-auto" />
+                ) : live || !nextMatch ? (
                   <>Every matchday, <span className="text-secondary-fixed">all season</span></>
                 ) : (
                   <>
@@ -245,6 +249,7 @@ function FeatureCard({
 function LiveStrip() {
   const [matches, setMatches] = useState<Match[]>([])
   const [anyLive, setAnyLive] = useState(false)
+  const [loading, setLoading] = useState(true)
 
   useEffect(() => {
     let cancelled = false
@@ -263,7 +268,9 @@ function LiveStrip() {
           setAnyLive(isLive)
         }
       } catch {
-        /* ignore — strip stays hidden */
+        /* ignore: strip stays hidden */
+      } finally {
+        if (!cancelled) setLoading(false)
       }
     }
     load()
@@ -274,6 +281,21 @@ function LiveStrip() {
     }
   }, [])
 
+  if (loading) {
+    return (
+      <section aria-busy="true" aria-label="Loading today's matches" className="border-y border-outline-variant/15 bg-surface-container-low/30">
+        <div className="max-w-container-max mx-auto px-gutter py-md space-y-sm">
+          <Skeleton className="h-5 w-24" />
+          <div className="flex gap-md overflow-hidden">
+            {Array.from({ length: 4 }).map((_, i) => (
+              <Skeleton key={i} className="h-[118px] min-w-[280px]" />
+            ))}
+          </div>
+          <SlowLoadingNote loading={loading} />
+        </div>
+      </section>
+    )
+  }
   if (matches.length === 0) return null
 
   return (
@@ -333,18 +355,39 @@ function LiveStrip() {
 function TopScorers() {
   const { league } = useLeague()
   const [scorers, setScorers] = useState<Scorer[]>([])
+  const [loading, setLoading] = useState(true)
 
   useEffect(() => {
     let live = true
+    setLoading(true)
     api
       .scorers(6, league)
       .then((res) => live && setScorers(res.scorers))
       .catch(() => live && setScorers([]))
+      .finally(() => live && setLoading(false))
     return () => {
       live = false
     }
   }, [league])
 
+  if (loading) {
+    return (
+      <section aria-busy="true" aria-label="Loading top scorers" className="py-xl bg-surface-container-lowest/50">
+        <div className="max-w-container-max mx-auto px-gutter space-y-lg">
+          <div className="space-y-xs">
+            <h2 className="font-display-md text-display-md text-on-background uppercase">Top scorers</h2>
+            <Skeleton className="h-5 w-48" />
+          </div>
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-md">
+            {Array.from({ length: 6 }).map((_, i) => (
+              <Skeleton key={i} className="h-[226px]" />
+            ))}
+          </div>
+          <SlowLoadingNote loading={loading} />
+        </div>
+      </section>
+    )
+  }
   if (scorers.length === 0) return null
 
   return (

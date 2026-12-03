@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { SiteShell } from '@/components/layout/SiteShell'
 import { LeagueSwitcher } from '@/components/layout/LeagueSwitcher'
-import { TeamCrest } from '@/components/ui'
+import { TeamCrest, SlowLoadingNote } from '@/components/ui'
 import { api, ApiError } from '@/lib/api'
 import { matchDay, matchTime } from '@/lib/format'
 import { leagueName, matchLabel, useLeague } from '@/lib/league'
@@ -132,6 +132,9 @@ function MatchFeed({
         {Array.from({ length: 4 }).map((_, i) => (
           <div key={i} className="glass-card rounded-2xl h-32 animate-pulse" />
         ))}
+        <div className="md:col-span-2 lg:col-span-2">
+          <SlowLoadingNote loading />
+        </div>
       </div>
     )
   }
@@ -261,6 +264,9 @@ function Standings({ league }: { league: string }) {
         {Array.from({ length: 4 }).map((_, i) => (
           <div key={i} className="glass-card rounded-2xl h-72 animate-pulse" />
         ))}
+        <div className="md:col-span-2 lg:col-span-2">
+          <SlowLoadingNote loading />
+        </div>
       </div>
     )
   }
@@ -365,7 +371,12 @@ function Bracket({ league }: { league: string }) {
   }, [load])
 
   if (loading) {
-    return <div className="glass-card rounded-2xl h-96 animate-pulse" />
+    return (
+      <div className="space-y-sm">
+        <div className="glass-card rounded-2xl h-96 animate-pulse" />
+        <SlowLoadingNote loading />
+      </div>
+    )
   }
   if (error) {
     return (

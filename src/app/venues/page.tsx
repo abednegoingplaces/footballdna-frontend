@@ -8,6 +8,7 @@ import dynamic from 'next/dynamic'
 import { useCallback, useEffect, useState } from 'react'
 import { SiteShell } from '@/components/layout/SiteShell'
 import { CountrySelect } from '@/components/CountrySelect'
+import { Skeleton, SlowLoadingNote } from '@/components/ui'
 import { api, ApiError } from '@/lib/api'
 import { useAuth } from '@/lib/auth'
 import { guessCountry, useCountries } from '@/lib/countries'
@@ -157,6 +158,15 @@ export default function VenuesPage() {
             </p>
           )}
 
+          {loading && (
+            <div aria-busy="true" aria-label="Loading venues" className="space-y-md">
+              {Array.from({ length: 4 }).map((_, i) => (
+                <Skeleton key={i} className="h-[104px]" />
+              ))}
+              <SlowLoadingNote loading={loading} />
+            </div>
+          )}
+
           {!loading && venues.length === 0 && (
             <div className="rounded-2xl border border-outline-variant/30 p-lg text-on-surface-variant space-y-sm">
               <p>No watch parties listed in {scope} yet.</p>
@@ -173,7 +183,7 @@ export default function VenuesPage() {
             </div>
           )}
 
-          <ul className="space-y-md">
+          <ul className={`space-y-md ${loading ? 'hidden' : ''}`}>
             {venues.map((v) => (
               <li
                 key={v.id}

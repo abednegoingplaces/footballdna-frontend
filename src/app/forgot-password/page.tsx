@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { useState } from 'react'
 import { api, ApiError } from '@/lib/api'
+import { SlowLoadingNote } from '@/components/ui'
 import { AuthLayout, authInputCls, authLabelCls } from '@/components/auth/AuthLayout'
 
 export default function ForgotPasswordPage() {
@@ -48,6 +49,7 @@ export default function ForgotPasswordPage() {
           <button type="submit" disabled={loading} className="w-full btn-primary py-3 rounded-full font-bold disabled:opacity-60 cursor-pointer">
             {loading ? 'Sending…' : 'Send reset link'}
           </button>
+          <SlowLoadingNote loading={loading} afterMs={5000} />
         </form>
       )}
       <p className="mt-lg text-[14px] text-on-surface-variant">
