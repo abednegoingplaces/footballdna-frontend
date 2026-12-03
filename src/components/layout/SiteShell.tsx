@@ -6,6 +6,7 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useAuth } from '@/lib/auth'
+import { Logo } from '@/components/brand/Logo'
 
 const NAV = [
   { href: '/matches', label: 'Matches', icon: 'sports_soccer' },
@@ -32,9 +33,9 @@ export function SiteHeader() {
       <div className="flex justify-between items-center px-gutter py-sm max-w-container-max mx-auto h-[72px]">
         <Link
           href="/"
-          className="font-display-md text-[20px] md:text-[24px] font-black tracking-tighter text-primary-container shrink-0"
+          className="shrink-0"
         >
-          FootballDNA
+          <Logo />
         </Link>
 
         <nav className="hidden md:flex items-center gap-xs lg:gap-md">
@@ -80,7 +81,7 @@ export function SiteHeader() {
             </div>
           ) : (
             <Link
-              href="/auth"
+              href="/auth?mode=signup"
               className="bg-primary-container text-on-primary-fixed px-md py-sm font-label-caps text-[12px] rounded-lg uppercase tracking-widest font-bold transition-all duration-300 active:scale-95 text-center"
             >
               Sign up
@@ -123,7 +124,31 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
     <div className="flex flex-col min-h-screen pb-16 md:pb-0 bg-background text-on-background">
       <SiteHeader />
       <main className="flex-grow pt-[72px]">{children}</main>
+      <SiteFooter />
       <MobileNav />
     </div>
+  )
+}
+
+export function SiteFooter() {
+  const link = 'text-[13px] text-on-surface-variant hover:text-on-surface transition-colors'
+  return (
+    <footer className="w-full py-lg bg-surface-container-lowest border-t border-outline-variant/20">
+      <div className="max-w-container-max mx-auto px-gutter flex flex-col md:flex-row justify-between items-center gap-md">
+        <div className="flex flex-col items-center md:items-start gap-xs">
+          <Logo size={22} />
+          <p className="text-[12px] text-on-surface-variant">
+            Match data from football-data.org. Not affiliated with any league or club.
+          </p>
+        </div>
+        <nav className="flex flex-wrap justify-center gap-md" aria-label="Legal">
+          <Link className={link} href="/privacy">Privacy policy</Link>
+          <Link className={link} href="/terms">Terms of service</Link>
+          <a className={link} href="https://github.com/abednegoingplaces/footballdna-frontend/issues" target="_blank" rel="noopener noreferrer">
+            Report a problem
+          </a>
+        </nav>
+      </div>
+    </footer>
   )
 }

@@ -106,7 +106,7 @@ export default function BuildProfilePage() {
   }
 
   function shareBadge() {
-    const text = `My Football DNA: ${formData.favorite_team} supporter · ${formData.tactical_style} · ${dnaCode} — built on FootballDNA`
+    const text = `My Football DNA: ${formData.favorite_team} supporter · ${formData.tactical_style} · ${dnaCode} on FootballDNA`
     if (typeof navigator !== 'undefined' && navigator.share) {
       navigator.share({ title: 'My Football DNA', text }).catch(() => {})
     } else if (typeof navigator !== 'undefined') {
@@ -263,7 +263,7 @@ export default function BuildProfilePage() {
                           onClick={() =>
                             setFormData({ ...formData, favorite_team: t.name, favorite_team_crest: t.crest ?? null })
                           }
-                          className={`ds-card relative overflow-hidden text-left transition-all hover:scale-[1.02] border border-outline-variant/30 ${
+                          className={`ds-card relative overflow-hidden text-left transition-all border border-outline-variant/30 ${
                             isSelected
                               ? 'ring-2 ring-primary-container border-primary-container'
                               : 'hover:bg-white/[0.02]'
@@ -391,10 +391,10 @@ export default function BuildProfilePage() {
           )}
 
           {step === 4 && (
-            <div className="w-full max-w-md z-10 text-center space-y-lg animate-fade-in-up">
+            <div className="w-full max-w-md z-10 text-center space-y-lg">
               <div className="space-y-xs">
                 <h1 className="font-display-md text-display-md font-black uppercase tracking-tight text-white">
-                  Your <span className="text-primary-container">fan card</span>
+                  Your fan card
                 </h1>
                 <p className="text-on-surface-variant font-body-md">
                   Here’s your fan card. Share it, or head to your profile.
@@ -424,7 +424,7 @@ export default function BuildProfilePage() {
                   <div className="flex justify-center items-stretch gap-lg pt-sm">
                     <div className="space-y-1">
                       <p className="font-label-caps text-[9px] text-on-surface-variant uppercase tracking-wider">Tactical Style</p>
-                      <p className="font-montserrat text-sm font-bold text-white">{formData.tactical_style || '—'}</p>
+                      <p className="font-montserrat text-sm font-bold text-white">{formData.tactical_style || 'Not set'}</p>
                     </div>
                     <div className="w-px bg-outline-variant/30" />
                     <div className="space-y-1">

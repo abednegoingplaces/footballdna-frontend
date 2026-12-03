@@ -123,10 +123,10 @@ export default function ProfilePage() {
           {/* Stat tiles */}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-md mt-lg">
             <StatTile label="Total Points" value={user.total_points.toLocaleString()} icon="stars" />
-            <StatTile label="Global Rank" value={rank ? `#${rank}` : '—'} icon="leaderboard" />
+            <StatTile label="Global Rank" value={rank ? `#${rank}` : 'Unranked'} icon="leaderboard" />
             <StatTile
               label="Rivalry"
-              value={user.rivalry_level != null ? `${user.rivalry_level}%` : '—'}
+              value={user.rivalry_level != null ? `${user.rivalry_level}%` : 'Not set'}
               icon="local_fire_department"
             />
             <StatTile
@@ -206,6 +206,13 @@ export default function ProfilePage() {
           </div>
         )}
       </section>
+      <DeleteAccount
+        username={user.username}
+        onDeleted={() => {
+          logout()
+          router.push('/')
+        }}
+      />
     </SiteShell>
   )
 }
@@ -223,5 +230,72 @@ function StatTile({ label, value, icon }: { label: string; value: string; icon: 
         </p>
       </div>
     </div>
+  )
+}
+
+/** Permanently deletes the account after the user types their username. */
+function DeleteAccount({ username, onDeleted }: { username: string; onDeleted: () => void }) {
+  const [open, setOpen] = useState(false)
+  const [typed, setTyped] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
+  async function remove() {
+    setBusy(true)
+    setError(null)
+    try {
+      await api.deleteMe()
+      onDeleted()
+    } catch {
+      setError('Could not delete your account. Please try again.')
+      setBusy(false)
+    }
+  }
+
+  return (
+    <section className="px-gutter max-w-container-max mx-auto pb-xl">
+      <div className="rounded-2xl border border-outline-variant/30 p-md space-y-sm">
+        <h2 className="font-headline-md text-[16px] font-bold text-on-background">Delete account</h2>
+        <p className="text-[14px] text-on-surface-variant">
+          Permanently removes your account, profile and predictions. This can&apos;t be undone.
+        </p>
+        {!open ? (
+          <button
+            type="button"
+            onClick={() => setOpen(true)}
+            className="text-[14px] font-bold text-on-error-container hover:underline cursor-pointer"
+          >
+            Delete my account
+          </button>
+        ) : (
+          <div className="space-y-sm">
+            <label className="block text-[13px] text-on-surface-variant" htmlFor="confirm-delete">
+              Type <strong className="text-on-background">{username}</strong> to confirm.
+            </label>
+            <input
+              id="confirm-delete"
+              value={typed}
+              onChange={(e) => setTyped(e.target.value)}
+              className="w-full max-w-sm px-3 py-2 rounded-lg bg-surface-container-lowest border border-outline-variant/40 text-on-background"
+              autoComplete="off"
+            />
+            <div className="flex gap-sm">
+              <button
+                type="button"
+                disabled={typed !== username || busy}
+                onClick={remove}
+                className="px-md py-2 rounded-lg bg-error-container text-on-error-container font-bold text-[14px] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+              >
+                {busy ? 'Deleting…' : 'Delete permanently'}
+              </button>
+              <button type="button" onClick={() => { setOpen(false); setTyped('') }} className="filter-chip">
+                Cancel
+              </button>
+            </div>
+            {error && <p className="text-[13px] text-on-error-container">{error}</p>}
+          </div>
+        )}
+      </div>
+    </section>
   )
 }

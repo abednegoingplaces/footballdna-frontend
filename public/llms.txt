@@ -1,0 +1,20 @@
+# FootballDNA
+
+> FootballDNA is a free football score-prediction site. Fans pick their club, predict the score of upcoming matches in the Premier League, UEFA Champions League, La Liga, Serie A, Bundesliga and Ligue 1, and earn points: 3 for an exact score, 1 for the right result. There are leaderboards for each league and overall.
+
+Fixtures, results, tables and top scorers come from football-data.org and update through the season.
+
+## Pages
+
+- [Home](https://footballdna-frontend.vercel.app/): next kick-off, today's matches, top scorers
+- [Matches](https://footballdna-frontend.vercel.app/matches): fixtures, live scores, results, league tables, Champions League knockouts
+- [Predictions](https://footballdna-frontend.vercel.app/predictions): predict upcoming matches (requires an account)
+- [Leaderboard](https://footballdna-frontend.vercel.app/leaderboard): rankings overall and per league
+- [Stats](https://footballdna-frontend.vercel.app/stats): match analytics
+- [Watch parties](https://footballdna-frontend.vercel.app/venues): places showing matches
+- [Privacy policy](https://footballdna-frontend.vercel.app/privacy)
+- [Terms](https://footballdna-frontend.vercel.app/terms)
+
+## API
+
+- [API docs](https://footballdna-backend.onrender.com/docs): public read endpoints for matches, tables, scorers and leaderboards

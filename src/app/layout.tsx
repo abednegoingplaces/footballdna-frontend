@@ -16,10 +16,35 @@ import "@fontsource/jetbrains-mono/700.css";
 import "./globals.css";
 import { AuthProvider } from "@/lib/auth";
 import { LeagueProvider } from "@/lib/league";
+import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: "FootballDNA | Your Club. Your Calls. All Season.",
-  description: "Build your club fan profile, predict Premier League, Champions League and top European league scores, climb the leaderboard, and find watch parties near you.",
+  metadataBase: new URL(SITE_URL),
+  title: {
+    default: "FootballDNA: score predictions for Europe's top leagues",
+    template: "%s | FootballDNA",
+  },
+  description: SITE_DESCRIPTION,
+  applicationName: SITE_NAME,
+  alternates: { canonical: "/" },
+  openGraph: {
+    type: "website",
+    siteName: SITE_NAME,
+    url: SITE_URL,
+    title: "FootballDNA: score predictions for Europe's top leagues",
+    description: SITE_DESCRIPTION,
+    locale: "en_GB",
+  },
+  twitter: { card: "summary_large_image" },
+};
+
+// Structured data so search engines understand what the site is.
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    { "@type": "WebSite", name: SITE_NAME, url: SITE_URL, description: SITE_DESCRIPTION },
+    { "@type": "Organization", name: SITE_NAME, url: SITE_URL, logo: `${SITE_URL}/icon.svg` },
+  ],
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -31,6 +56,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <link
           href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200"
           rel="stylesheet"
+        />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
       </head>
       <body className="bg-background text-on-background font-inter max-w-screen overflow-x-hidden">

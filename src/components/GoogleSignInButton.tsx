@@ -42,9 +42,14 @@ function loadScript(): Promise<void> {
 export function GoogleSignInButton({
   onCredential,
   text = 'continue_with',
+  lastUsed = false,
+  onAvailable,
 }: {
   onCredential: (credential: string) => void
   text?: 'signin_with' | 'signup_with' | 'continue_with'
+  lastUsed?: boolean
+  /** Called once we know whether Google sign-in is configured. */
+  onAvailable?: (available: boolean) => void
 }) {
   const ref = useRef<HTMLDivElement>(null)
   const [enabled, setEnabled] = useState(true)
@@ -56,7 +61,12 @@ export function GoogleSignInButton({
     ;(async () => {
       try {
         const { client_id } = await api.googleConfig()
-        if (!client_id) return setEnabled(false)
+        if (!client_id) {
+          setEnabled(false)
+          onAvailable?.(false)
+          return
+        }
+        onAvailable?.(true)
         await loadScript()
         if (cancelled || !ref.current || !window.google) return
         window.google.accounts.id.initialize({
@@ -71,23 +81,31 @@ export function GoogleSignInButton({
           width: ref.current.offsetWidth || 320,
         })
       } catch {
-        if (!cancelled) setEnabled(false)
+        if (!cancelled) {
+          setEnabled(false)
+          onAvailable?.(false)
+        }
       }
     })()
     return () => {
       cancelled = true
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [text])
 
   if (!enabled) return null
   return (
-    <>
-      <div className="flex items-center gap-3 my-6">
-        <div className="h-px flex-1 bg-outline-variant/20" />
-        <span className="font-label-caps text-[10px] text-on-surface-variant/60 uppercase tracking-wider">or</span>
-        <div className="h-px flex-1 bg-outline-variant/20" />
-      </div>
+    <div className="relative w-full">
       <div ref={ref} className="w-full flex justify-center min-h-[44px]" />
-    </>
+      {lastUsed && <LastUsedBadge />}
+    </div>
+  )
+}
+
+export function LastUsedBadge() {
+  return (
+    <span className="absolute -top-2 right-2 px-2 py-0.5 rounded-full bg-primary-container text-on-primary-fixed text-[10px] font-bold uppercase tracking-wider">
+      Last used
+    </span>
   )
 }

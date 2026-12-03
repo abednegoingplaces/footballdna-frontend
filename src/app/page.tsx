@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
-import { SiteHeader, MobileNav } from '@/components/layout/SiteShell'
+import { SiteHeader, MobileNav, SiteFooter } from '@/components/layout/SiteShell'
 import { PlayerAvatar, TeamCrest } from '@/components/ui'
 import { teamGradient } from '@/lib/teamColors'
 import { leagueName, matchLabel, useLeague } from '@/lib/league'
@@ -59,28 +59,29 @@ export default function Home() {
         <section className="relative w-full min-h-[90vh] flex items-center overflow-hidden">
           {/* Background layers */}
           <div className="absolute inset-0 z-0">
-            <img alt="Stadium under the lights" className="w-full h-full object-cover" src="/images/heroes/hero-stadium.jpg" />
+            <img alt="Packed football stadium at night, seen from the upper stand" className="w-full h-full object-cover" src="/images/heroes/stadium-night.jpg" />
             <div className="absolute inset-0 bg-background/55" />
             <div className="absolute inset-0 bg-gradient-to-b from-background/70 via-transparent to-background" />
             <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_0%,rgba(10,10,10,0.65)_100%)]" />
           </div>
 
           <div className="relative z-10 w-full max-w-container-max mx-auto px-gutter py-xl">
-            <div className="max-w-2xl mx-auto text-center flex flex-col items-center space-y-lg animate-fade-in-up">
+            <div className="max-w-2xl mx-auto text-center flex flex-col items-center space-y-lg">
               <p className="font-label-caps text-label-caps text-on-surface-variant uppercase tracking-widest">
                 {live ? 'Matches live now' : 'Season 2026/27'}
               </p>
 
               {/* Title */}
               <h1 className="font-display-lg text-display-lg text-on-background leading-[1.05]">
-                {"What's Your"} <br />
-                <span className="text-primary-container">Football DNA?</span>
+                Call the score.
+                <br />
+                Beat other fans.
               </h1>
 
               {/* Subtitle */}
               <p className="font-body-lg text-body-lg text-on-surface-variant max-w-xl leading-relaxed">
-                Pick your club. Predict every matchday across the Premier League, Champions League
-                and Europe&apos;s top leagues. Climb the leaderboard all season long.
+                Predict results in the Premier League, Champions League, La Liga, Serie A,
+                Bundesliga and Ligue 1. 3 points for an exact score, 1 for the right result. Free.
               </p>
 
               {/* CTA buttons */}
@@ -89,13 +90,13 @@ export default function Home() {
                   href="/profile/build"
                   className="bg-primary-container text-on-primary-fixed px-lg py-md rounded-xl font-headline-md text-headline-md font-extrabold glow-gold transition-all duration-300 active:scale-95 text-center"
                 >
-                  Build My DNA
+                  Start predicting
                 </Link>
                 <Link
                   href="/matches"
                   className="glass-card text-on-background px-lg py-md rounded-xl font-headline-md text-headline-md font-bold hover:bg-white/8 transition-all duration-300 text-center flex items-center gap-sm"
                 >
-                                    Fixtures
+                  See fixtures
                 </Link>
               </div>
 
@@ -113,11 +114,8 @@ export default function Home() {
             <div className="flex items-end justify-between mb-lg">
               <div>
                 <h2 className="font-display-md text-display-md text-on-background font-black uppercase tracking-tight">
-                  Your <span className="text-primary-container">Toolkit</span>
+                  How it works
                 </h2>
-                <p className="font-body-lg text-body-lg text-on-surface-variant mt-xs">
-                  Everything you need to follow your club all season
-                </p>
               </div>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-md">
@@ -126,24 +124,18 @@ export default function Home() {
                 title="Fan DNA Profile"
                 body="Your club, how you like the game played, and how much the rivalry matters to you."
                 cta="Build your profile"
-                accent="gold"
-                delay={1}
               />
               <FeatureCard
                 href="/predictions"
                 title="Match Predictions"
                 body="Call the score before kick-off. 3 points for the exact result, 1 for the right outcome."
                 cta="Make Picks"
-                accent="green"
-                delay={2}
               />
               <FeatureCard
                 href="/venues"
                 title="Watch Party Finder"
                 body="Find sports bars and fan screenings showing the big games near you."
                 cta="Find a Zone"
-                accent="gold"
-                delay={3}
               />
             </div>
           </div>
@@ -172,7 +164,7 @@ export default function Home() {
                   <>Every matchday, <span className="text-secondary-fixed">all season</span></>
                 ) : (
                   <>
-                    Next <span className="text-primary-container">kick-off</span>
+                    Next kick-off
                     <span className="block font-headline-lg text-headline-lg text-on-background normal-case mt-sm">
                       {nextMatch.home_team} v {nextMatch.away_team}
                     </span>
@@ -213,23 +205,7 @@ export default function Home() {
       </main>
 
       {/* ─── Footer ─── */}
-      <footer className="w-full py-xl bg-surface-container-lowest border-t border-outline-variant/20">
-        <div className="max-w-container-max mx-auto px-gutter">
-          <div className="flex flex-col md:flex-row justify-between items-center gap-lg">
-            <div className="flex flex-col items-center md:items-start gap-xs">
-              <span className="font-headline-md text-headline-md text-primary-container font-black">FootballDNA</span>
-              <p className="font-body-md text-body-md text-on-surface-variant">
-                © 2026 FootballDNA. All Rights Reserved.
-              </p>
-            </div>
-            <div className="flex flex-wrap justify-center gap-md">
-              <Link className="font-body-md text-[13px] text-on-surface-variant hover:text-secondary-fixed transition-colors" href="#">Terms of Service</Link>
-              <Link className="font-body-md text-[13px] text-on-surface-variant hover:text-secondary-fixed transition-colors" href="#">Privacy Policy</Link>
-              <Link className="font-body-md text-[13px] text-on-surface-variant hover:text-secondary-fixed transition-colors" href="#">Fan Support</Link>
-            </div>
-          </div>
-        </div>
-      </footer>
+      <SiteFooter />
 
       <MobileNav />
     </div>
@@ -243,21 +219,16 @@ function FeatureCard({
   title,
   body,
   cta,
-  accent,
-  delay,
 }: {
   href: string
   title: string
   body: string
   cta: string
-  accent: 'gold' | 'green'
-  delay: number
 }) {
-  const glowClass = accent === 'gold' ? 'glow-gold' : 'glow-green'
   return (
     <Link
       href={href}
-      className={`glass-card group p-lg rounded-2xl flex flex-col gap-md transition-all duration-500 hover:-translate-y-2 ${glowClass} animate-fade-in-up-delay-${delay}`}
+      className="glass-card group p-lg rounded-2xl flex flex-col gap-md transition-colors hover:border-primary-container/40"
     >
       <h3 className="font-headline-lg text-headline-lg text-on-background">{title}</h3>
       <p className="font-body-md text-body-md text-on-surface-variant leading-relaxed flex-1">{body}</p>
@@ -382,7 +353,7 @@ function TopScorers() {
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-md">
           <div className="space-y-xs">
             <h2 className="font-display-md text-display-md text-on-background uppercase">
-              Top <span className="text-primary-container">scorers</span>
+              Top scorers
             </h2>
             <p className="font-body-lg text-body-lg text-on-surface-variant">{leagueName(league)}, this season</p>
           </div>

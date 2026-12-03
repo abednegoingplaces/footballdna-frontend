@@ -1,5 +1,4 @@
 export { Flag } from './Flag'
 export { PlayerAvatar } from './PlayerAvatar'
-export { HeroImage } from './HeroImage'
 export { TeamCrest } from './TeamCrest'
 export { PasswordInput } from './PasswordInput'

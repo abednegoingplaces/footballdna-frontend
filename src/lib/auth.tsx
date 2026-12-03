@@ -134,7 +134,7 @@ function Greeting({ text, onDone }: { text: string; onDone: () => void }) {
   return (
     <div
       role="status"
-      className="fixed top-[84px] left-1/2 -translate-x-1/2 z-[60] px-lg py-sm rounded-xl bg-surface-container-high border border-outline-variant/40 text-on-background font-headline-md text-[15px] font-bold shadow-lg animate-fade-in-up"
+      className="fixed top-[84px] left-1/2 -translate-x-1/2 z-[60] px-lg py-sm rounded-xl bg-surface-container-high border border-outline-variant/40 text-on-background font-headline-md text-[15px] font-bold shadow-lg"
     >
       {text}
     </div>

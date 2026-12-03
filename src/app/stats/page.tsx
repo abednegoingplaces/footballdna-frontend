@@ -100,7 +100,7 @@ export default function StatsPage() {
       <div className="px-gutter max-w-container-max mx-auto pt-lg space-y-md">
         <div>
           <h1 className="font-display-md text-display-md text-primary-container font-black uppercase tracking-tight">
-            Deep Stats — xG Explorer
+            Match stats: expected goals (xG)
           </h1>
           <p className="font-body-lg text-body-lg text-on-surface-variant mt-xs">
             Shot maps and expected goals, powered by StatsBomb.
@@ -278,9 +278,9 @@ function ShotMap({ shots, teamColors }: { shots: Shot[]; teamColors: Record<stri
             opacity={0.85}
           >
             <title>
-              {`${s.player ?? ''} (${s.team ?? ''}) — xG ${(s.xg ?? 0).toFixed(2)}${
+              {`${s.player ?? ''} (${s.team ?? ''}), xG ${(s.xg ?? 0).toFixed(2)}${
                 s.minute != null ? `, ${s.minute}'` : ''
-              } — ${s.outcome ?? ''}`}
+              }, ${s.outcome ?? ''}`}
             </title>
           </circle>
         )

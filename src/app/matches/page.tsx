@@ -48,10 +48,10 @@ export default function MatchesPage() {
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-md mb-lg">
           <div>
             <h1 className="font-display-md text-display-md text-on-background font-black uppercase tracking-tight">
-              Live <span className="text-primary-container">Match Hub</span>
+              Matches
             </h1>
             <p className="font-body-lg text-body-lg text-on-surface-variant mt-xs">
-              Fixtures, live scores and tables — {leagueName(league)}, all season.
+              Fixtures, live scores and tables for the {leagueName(league)}.
             </p>
           </div>
         </div>

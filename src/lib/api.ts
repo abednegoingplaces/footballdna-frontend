@@ -111,7 +111,7 @@ async function request<T>(path: string, opts: RequestOptions = {}): Promise<T> {
       body: opts.body !== undefined ? JSON.stringify(opts.body) : undefined,
     })
   } catch {
-    throw new ApiError('Network error — could not reach the server.', 0)
+    throw new ApiError('Network error. Could not reach the server.', 0)
   }
 
   if (res.status === 204) return undefined as T
@@ -177,6 +177,7 @@ export const api = {
   me: () => request<User>('/users/me', { auth: true }),
   updateMe: (payload: Partial<User>) =>
     request<User>('/users/me', { method: 'PATCH', body: payload, auth: true }),
+  deleteMe: () => request<void>('/users/me', { method: 'DELETE', auth: true }),
   updateInterests: (payload: {
     favorite_team?: string
     favorite_team_crest?: string | null
