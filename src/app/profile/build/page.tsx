@@ -7,6 +7,8 @@ import { leagueName, LEAGUES } from '@/lib/league'
 import { PasswordInput, TeamCrest } from '@/components/ui'
 import { UsernameStatus } from '@/components/auth/UsernameStatus'
 import { useUsernameCheck } from '@/lib/useUsernameCheck'
+import { CountrySelect } from '@/components/CountrySelect'
+import { guessCountry } from '@/lib/countries'
 import type { Team } from '@/types'
 import { useAuth } from '@/lib/auth'
 import { api, ApiError } from '@/lib/api'
@@ -35,14 +37,19 @@ export default function BuildProfilePage() {
     favorite_team: '',
     favorite_team_crest: '' as string | null,
     favorite_competition: 'PL',
+    country: '',
     tactical_style: '',
     rivalry_level: 50,
   })
 
   const [confirmPassword, setConfirmPassword] = useState('')
+  useEffect(() => {
+    setFormData((f) => (f.country ? f : { ...f, country: user?.country || guessCountry() }))
+  }, [user?.country])
   const usernameState = useUsernameCheck(formData.username)
   const accountReady =
     usernameState.status === 'ok' &&
+    !!formData.country &&
     !!formData.email &&
     formData.password.length >= 6 &&
     formData.password === confirmPassword
@@ -74,6 +81,7 @@ export default function BuildProfilePage() {
     favorite_team: formData.favorite_team,
     favorite_team_crest: formData.favorite_team_crest,
     favorite_competition: formData.favorite_competition,
+    country: formData.country || undefined,
     tactical_style: formData.tactical_style,
     rivalry_level: formData.rivalry_level,
   })
@@ -91,6 +99,7 @@ export default function BuildProfilePage() {
           username: formData.username.trim(),
           email: formData.email.trim(),
           password: formData.password,
+          country: formData.country,
           favorite_team: formData.favorite_team,
           tactical_style: formData.tactical_style,
           rivalry_level: formData.rivalry_level,
@@ -180,6 +189,18 @@ export default function BuildProfilePage() {
                     {field === 'username' && <UsernameStatus state={usernameState} />}
                   </div>
                 ))}
+                <div className="space-y-xs">
+                  <label htmlFor="country" className="block font-label-caps text-[10px] text-on-surface-variant uppercase tracking-wider pl-1">
+                    country
+                  </label>
+                  <CountrySelect
+                    id="country"
+                    className="input-ds w-full px-4 py-3 font-body-md rounded-lg bg-surface-container/60 border border-outline-variant/30 focus:border-primary-container"
+                    value={formData.country}
+                    onChange={(v) => setFormData({ ...formData, country: v })}
+                    required
+                  />
+                </div>
                 {(['password', 'confirm'] as const).map((field) => (
                   <div key={field} className="space-y-xs">
                     <label className="block font-label-caps text-[10px] text-on-surface-variant uppercase tracking-wider pl-1">
@@ -346,6 +367,21 @@ export default function BuildProfilePage() {
                   )
                 })}
               </div>
+
+              {isAuthenticated && !user?.country && (
+                <div className="bg-surface-container/40 p-md rounded-xl border border-outline-variant/20 space-y-sm">
+                  <label htmlFor="country-late" className="block text-center font-montserrat font-bold uppercase text-white tracking-widest text-xs">
+                    Your country
+                  </label>
+                  <CountrySelect
+                    id="country-late"
+                    className="input-ds w-full px-4 py-3 font-body-md rounded-lg bg-surface-container/60 border border-outline-variant/30"
+                    value={formData.country}
+                    onChange={(v) => setFormData({ ...formData, country: v })}
+                  />
+                  <p className="text-center text-[12px] text-on-surface-variant">Used to show watch parties near you.</p>
+                </div>
+              )}
 
               <div className="bg-surface-container/40 p-md rounded-xl border border-outline-variant/20 space-y-md">
                 <p className="text-center font-montserrat font-bold uppercase text-white tracking-widest text-xs">

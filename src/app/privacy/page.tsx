@@ -12,7 +12,7 @@ const ISSUES = 'https://github.com/abednegoingplaces/footballdna-frontend/issues
 
 export default function PrivacyPage() {
   return (
-    <LegalPage title="Privacy policy" updated="3 December 2026">
+    <LegalPage title="Privacy policy" updated="4 December 2026">
       <p>
         FootballDNA is a free football prediction site. This page explains what we collect when you use
         it, why, and what you can do about it. We keep it short because we collect very little.
@@ -21,7 +21,8 @@ export default function PrivacyPage() {
       <h2>What we collect</h2>
       <ul>
         <li>
-          <strong>Your account:</strong> username, email address and, if you give it, your name. Your
+          <strong>Your account:</strong> username, email address, country and, if you give it, your name.
+          Your country is used to show watch parties near you. Your
           password is stored only as a one-way hash (bcrypt), never in readable form.
         </li>
         <li>
@@ -34,6 +35,11 @@ export default function PrivacyPage() {
         </li>
         <li>
           <strong>Watch-party suggestions</strong> you choose to submit (venue name, address, contact).
+        </li>
+        <li>
+          <strong>Your location</strong>, only if you press &quot;Near me&quot; or choose to pin a venue
+          you&apos;re at. &quot;Near me&quot; uses it in your browser to sort venues and doesn&apos;t store it; a
+          venue pin is saved with that venue.
         </li>
       </ul>
 
@@ -53,7 +59,9 @@ export default function PrivacyPage() {
       <p>
         The site is hosted on Vercel and the API on Render. Account and prediction data is stored in a
         PostgreSQL database run by Neon in the United States. Fixtures and results come from
-        football-data.org and player photos from TheSportsDB; we don&apos;t send them your personal data.
+        football-data.org and player photos from TheSportsDB; we don&apos;t send them your personal data. The
+        map uses OpenStreetMap, and addresses of suggested venues are looked up with OpenStreetMap&apos;s
+        Nominatim service to place them on the map. Password-reset emails are sent through Brevo.
       </p>
 
       <h2>Your choices</h2>

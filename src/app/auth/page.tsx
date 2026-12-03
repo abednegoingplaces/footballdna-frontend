@@ -14,6 +14,8 @@ import { Logo } from '@/components/brand/Logo'
 import { GoogleSignInButton, LastUsedBadge } from '@/components/GoogleSignInButton'
 import { UsernameStatus } from '@/components/auth/UsernameStatus'
 import { useUsernameCheck } from '@/lib/useUsernameCheck'
+import { CountrySelect } from '@/components/CountrySelect'
+import { guessCountry } from '@/lib/countries'
 
 type Mode = 'login' | 'signup'
 type Method = 'email' | 'google'
@@ -41,6 +43,12 @@ function AuthForm() {
   const [confirm, setConfirm] = useState('')
   const [username, setUsername] = useState('')
   const [fullName, setFullName] = useState('')
+  const [country, setCountry] = useState('')
+
+  // Pre-select the visitor's country from their browser (they can change it).
+  useEffect(() => {
+    setCountry((c) => c || guessCountry())
+  }, [])
 
   const [resetAvailable, setResetAvailable] = useState(false)
   useEffect(() => {
@@ -76,6 +84,7 @@ function AuthForm() {
     } else {
       if (!username || !email || !password) return setError('Username, email and password are required.')
       if (usernameState.status === 'bad') return setError(usernameState.reason)
+      if (!country) return setError('Choose your country.')
       if (password.length < 6) return setError('Password must be at least 6 characters.')
       if (password !== confirm) return setError('Passwords don’t match.')
     }
@@ -91,6 +100,7 @@ function AuthForm() {
           email: email.trim(),
           password,
           full_name: fullName.trim() || undefined,
+          country,
         })
         remember('email')
         router.push('/profile/build')
@@ -168,6 +178,11 @@ function AuthForm() {
                   aria-invalid={usernameState.status === 'bad' || undefined}
                 />
                 <UsernameStatus state={usernameState} />
+              </div>
+              <div>
+                <label className={labelCls} htmlFor="country">Country</label>
+                <CountrySelect id="country" className={inputCls} value={country} onChange={setCountry} required />
+                <p className="mt-1 text-[12px] text-on-surface-variant">Used to show watch parties near you.</p>
               </div>
               <div>
                 <label className={labelCls} htmlFor="fullname">Name <span className="font-normal">(optional)</span></label>

@@ -1,386 +1,317 @@
 'use client'
-import { useCallback, useEffect, useMemo, useState } from 'react'
+
+// Watch parties anywhere in the world. Opens on the fan's own country (from
+// their account, or their browser for visitors); "All countries", search and
+// "Near me" let anyone find or add a venue anywhere.
+
+import dynamic from 'next/dynamic'
+import { useCallback, useEffect, useState } from 'react'
 import { SiteShell } from '@/components/layout/SiteShell'
+import { CountrySelect } from '@/components/CountrySelect'
 import { api, ApiError } from '@/lib/api'
+import { useAuth } from '@/lib/auth'
+import { guessCountry, useCountries } from '@/lib/countries'
 import type { Venue } from '@/types'
 
-const FILTER_CHIPS = ['All', 'Verified', 'Community'] as const
-type FilterChip = (typeof FILTER_CHIPS)[number]
+const VenueMap = dynamic(() => import('@/components/venues/VenueMap'), {
+  ssr: false,
+  loading: () => <div className="w-full h-full bg-surface-container-low animate-pulse" />,
+})
+
+const ALL = ''
 
 function directionsUrl(v: Venue): string {
   if (v.lat != null && v.lng != null) {
     return `https://www.google.com/maps/dir/?api=1&destination=${v.lat},${v.lng}`
   }
-  const q = encodeURIComponent(`${v.name} ${v.address ?? ''} ${v.city ?? ''}`.trim())
+  const q = encodeURIComponent(`${v.name} ${v.address ?? ''} ${v.city ?? ''} ${v.country ?? ''}`.trim())
   return `https://www.google.com/maps/search/?api=1&query=${q}`
 }
 
+const field =
+  'w-full bg-surface-container-lowest border border-outline-variant/40 rounded-xl py-2.5 px-3 text-on-surface focus:outline-none focus:border-primary-container placeholder:text-on-surface-variant/50'
+
 export default function VenuesPage() {
+  const { user, loading: authLoading } = useAuth()
+  const [country, setCountry] = useState<string | null>(null) // null = not decided yet
+  const [query, setQuery] = useState('')
+  const [debounced, setDebounced] = useState('')
+  const [me, setMe] = useState<[number, number] | null>(null)
+  const [locating, setLocating] = useState(false)
   const [venues, setVenues] = useState<Venue[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
-  const [search, setSearch] = useState('')
-  const [activeChip, setActiveChip] = useState<FilterChip>('All')
-  const [activeVenue, setActiveVenue] = useState<string | null>(null)
+  const [activeId, setActiveId] = useState<string | null>(null)
   const [showSubmit, setShowSubmit] = useState(false)
+  const countryList = useCountries()
+
+  // Default to the fan's own country once we know who they are.
+  useEffect(() => {
+    if (!authLoading && country === null) setCountry(user?.country || guessCountry() || ALL)
+  }, [authLoading, user?.country, country])
+
+  useEffect(() => {
+    const id = setTimeout(() => setDebounced(query.trim()), 350)
+    return () => clearTimeout(id)
+  }, [query])
 
   const load = useCallback(async () => {
+    if (country === null) return
     setLoading(true)
     setError('')
     try {
-      const data = await api.venues()
+      const data = await api.venues({
+        q: debounced || undefined,
+        country: country || undefined,
+        lat: me?.[0],
+        lng: me?.[1],
+      })
       setVenues(data.venues)
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Failed to load venues.')
+      setError(err instanceof ApiError ? err.message : 'Could not load venues.')
     } finally {
       setLoading(false)
     }
-  }, [])
+  }, [country, debounced, me])
 
   useEffect(() => {
     load()
   }, [load])
 
-  const filtered = useMemo(() => {
-    let list = venues
-    if (search.trim()) {
-      const q = search.toLowerCase()
-      list = list.filter(
-        (v) =>
-          v.name.toLowerCase().includes(q) ||
-          v.address?.toLowerCase().includes(q) ||
-          v.area?.toLowerCase().includes(q) ||
-          v.city?.toLowerCase().includes(q)
-      )
-    }
-    if (activeChip === 'Verified') list = list.filter((v) => v.verified)
-    if (activeChip === 'Community') list = list.filter((v) => !v.verified)
-    return list
-  }, [venues, search, activeChip])
+  function nearMe() {
+    if (!navigator.geolocation) return setError('Your browser can’t share its location.')
+    setLocating(true)
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        setMe([pos.coords.latitude, pos.coords.longitude])
+        setCountry(ALL) // nearest first, wherever that is
+        setLocating(false)
+      },
+      () => {
+        setError('Location permission was denied, so venues aren’t sorted by distance.')
+        setLocating(false)
+      },
+      { timeout: 10000 },
+    )
+  }
+
+  const scope = country ? country : 'all countries'
 
   return (
     <SiteShell>
-      <section className="bg-surface-container px-gutter py-md border-b border-outline-variant/20">
+      <section className="px-gutter py-md border-b border-outline-variant/20">
         <div className="max-w-container-max mx-auto space-y-md">
           <div>
-            <h1 className="font-display-md text-display-md font-black uppercase tracking-tight text-primary-container">
-              Watch Parties
-            </h1>
-            <p className="font-body-md text-body-md text-on-surface-variant mt-xs">
-              Find fan zones and sports bars showing the big games near you.
+            <h1 className="font-display-md text-display-md text-on-background uppercase">Watch parties</h1>
+            <p className="mt-xs text-on-surface-variant">
+              Sports bars and fan screenings showing the big games, anywhere in the world.
             </p>
           </div>
-          <div className="relative w-full group">
-            <span className="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-on-surface-variant group-focus-within:text-secondary-fixed transition-colors">
-              search
-            </span>
+          <div className="grid gap-sm md:grid-cols-[220px_1fr_auto_auto]">
+            <label className="sr-only" htmlFor="venue-country">Country</label>
+            <select
+              id="venue-country"
+              value={country ?? ''}
+              onChange={(e) => {
+                setCountry(e.target.value)
+                setMe(null)
+              }}
+              className={field}
+            >
+              <option value={ALL}>All countries</option>
+              {country && !countryList.some((c) => c.name === country) && <option value={country}>{country}</option>}
+              {countryList.map((c) => (
+                <option key={c.code} value={c.name}>
+                  {c.name}
+                </option>
+              ))}
+            </select>
+            <label className="sr-only" htmlFor="venue-search">Search venues</label>
             <input
-              className="input-ds w-full pl-12 pr-4 py-3 font-inter text-base"
-              placeholder="Search by city, neighborhood, or venue name"
-              type="text"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
+              id="venue-search"
+              className={field}
+              placeholder="Search by venue, city or country"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
             />
-          </div>
-          <div className="flex flex-wrap gap-sm">
-            {FILTER_CHIPS.map((chip) => (
-              <button
-                key={chip}
-                onClick={() => setActiveChip(chip)}
-                className={`filter-chip ${activeChip === chip ? 'filter-chip-active' : ''}`}
-              >
-                {chip}
-              </button>
-            ))}
+            <button type="button" onClick={nearMe} disabled={locating} className="filter-chip whitespace-nowrap cursor-pointer">
+              {locating ? 'Locating…' : 'Near me'}
+            </button>
+            <button type="button" onClick={() => setShowSubmit(true)} className="btn-primary px-md py-2.5 rounded-xl font-bold whitespace-nowrap cursor-pointer">
+              Add a venue
+            </button>
           </div>
         </div>
       </section>
 
-      <section className="flex flex-col md:flex-row min-h-0">
-        <aside className="w-full md:w-[42%] overflow-y-auto p-gutter md:border-r border-outline-variant/20">
-          <div className="flex items-center justify-between mb-md">
-            <h2 className="font-display-md text-headline-md font-black uppercase tracking-wider text-primary-container flex items-center gap-2">
-              <span className="material-symbols-outlined" style={{ fontVariationSettings: "'FILL' 1" }}>
-                stadium
-              </span>
-              {loading ? 'Loading…' : `${filtered.length} venues`}
-            </h2>
-            <button onClick={() => setShowSubmit(true)} className="filter-chip filter-chip-active">
-              + Add
-            </button>
-          </div>
+      <section className="flex flex-col-reverse md:flex-row">
+        <aside className="w-full md:w-[42%] p-gutter md:border-r border-outline-variant/20 md:max-h-[calc(100vh-72px)] md:overflow-y-auto">
+          <h2 className="font-headline-md text-[16px] font-bold text-on-background mb-md">
+            {loading ? 'Loading…' : `${venues.length} ${venues.length === 1 ? 'venue' : 'venues'} in ${scope}`}
+            {me && !loading && <span className="font-normal text-on-surface-variant">, nearest first</span>}
+          </h2>
 
           {error && (
-            <div className="glass-card p-lg text-center text-on-error-container font-body-md mb-md">
+            <p role="alert" className="mb-md text-[14px] text-on-error-container">
               {error}
-              <button onClick={load} className="ml-sm filter-chip">Retry</button>
-            </div>
+            </p>
           )}
-          {loading && (
-            <div className="space-y-md">
-              {Array.from({ length: 4 }).map((_, i) => (
-                <div key={i} className="glass-card h-28 animate-pulse" />
-              ))}
-            </div>
-          )}
-          {!loading && !error && filtered.length === 0 && (
-            <div className="glass-card p-lg text-center text-on-surface-variant font-body-md">
-              No venues match your search.
+
+          {!loading && venues.length === 0 && (
+            <div className="rounded-2xl border border-outline-variant/30 p-lg text-on-surface-variant space-y-sm">
+              <p>No watch parties listed in {scope} yet.</p>
+              <div className="flex flex-wrap gap-sm">
+                <button type="button" onClick={() => setShowSubmit(true)} className="filter-chip filter-chip-active cursor-pointer">
+                  Add the first one
+                </button>
+                {country !== ALL && (
+                  <button type="button" onClick={() => setCountry(ALL)} className="filter-chip cursor-pointer">
+                    See all countries
+                  </button>
+                )}
+              </div>
             </div>
           )}
 
-          <div className="space-y-md">
-            {filtered.map((venue) => (
-              <div
-                key={venue.id}
-                onClick={() => setActiveVenue(venue.id)}
-                className={`glass-card p-md cursor-pointer transition-all hover:bg-white/[0.04] border ${
-                  activeVenue === venue.id
-                    ? 'border-primary-container'
-                    : 'border-outline-variant/30'
+          <ul className="space-y-md">
+            {venues.map((v) => (
+              <li
+                key={v.id}
+                onClick={() => setActiveId(v.id)}
+                className={`rounded-2xl p-md cursor-pointer border transition-colors ${
+                  activeId === v.id ? 'border-primary-container' : 'border-outline-variant/30 hover:bg-white/[0.03]'
                 }`}
               >
-                <div className="flex justify-between items-start mb-xs gap-sm">
-                  <h3 className="font-display-md text-sm font-black text-on-surface">{venue.name}</h3>
-                  {venue.verified ? (
-                    <span className="flex items-center gap-1 bg-primary-container/15 text-primary-container px-2.5 py-1 rounded-full text-[10px] font-label-caps border border-primary-container/30 shrink-0 font-bold">
-                      <span
-                        className="material-symbols-outlined text-[13px]"
-                        style={{ fontVariationSettings: "'FILL' 1" }}
-                      >
-                        verified
-                      </span>
-                      Verified
-                    </span>
-                  ) : (
-                    <span className="font-label-caps text-[10px] text-on-surface-variant px-2.5 py-1 rounded-full border border-outline-variant/30 shrink-0">
-                      Community
-                    </span>
-                  )}
+                <div className="flex justify-between items-start gap-sm">
+                  <h3 className="font-headline-md text-[15px] font-bold text-on-background">{v.name}</h3>
+                  <span
+                    className={`shrink-0 text-[11px] px-2 py-0.5 rounded-full border ${
+                      v.verified ? 'border-primary-container/50 text-primary-container' : 'border-outline-variant/40 text-on-surface-variant'
+                    }`}
+                  >
+                    {v.verified ? 'Verified' : 'Community'}
+                  </span>
                 </div>
-                <p className="font-label-caps text-[10px] text-on-surface-variant mb-sm uppercase tracking-widest font-bold">
-                  {[venue.area, venue.city].filter(Boolean).join(' · ') || venue.address}
+                <p className="mt-1 text-[13px] text-on-surface-variant">
+                  {[v.area, v.city, v.country].filter(Boolean).join(', ') || v.address}
                 </p>
-                {venue.description && (
-                  <p className="text-xs text-on-surface-variant line-clamp-2 mb-md leading-relaxed">
-                    {venue.description}
-                  </p>
-                )}
-                <div className="flex items-center justify-between">
+                {v.description && <p className="mt-sm text-[13px] text-on-surface-variant line-clamp-2">{v.description}</p>}
+                <div className="mt-sm flex items-center justify-between">
                   <a
-                    href={directionsUrl(venue)}
+                    href={directionsUrl(v)}
                     target="_blank"
                     rel="noopener noreferrer"
                     onClick={(e) => e.stopPropagation()}
-                    className="text-primary-container font-montserrat text-xs font-bold uppercase tracking-wider flex items-center gap-1 hover:underline"
+                    className="text-[13px] font-semibold text-primary-container hover:underline"
                   >
-                    Get Directions
-                    <span className="material-symbols-outlined text-sm">directions</span>
+                    Directions
                   </a>
-                  {venue.distance_km != null && (
-                    <span className="font-label-caps text-[10px] text-on-surface-variant">
-                      {venue.distance_km.toFixed(1)} km
-                    </span>
+                  {v.distance_km != null && (
+                    <span className="text-[12px] text-on-surface-variant">{v.distance_km.toFixed(1)} km away</span>
                   )}
                 </div>
-              </div>
+              </li>
             ))}
-          </div>
+          </ul>
         </aside>
 
-        {/* Map-style panel */}
-        <div className="hidden md:block w-[58%] min-h-[500px] relative overflow-hidden">
-          <div
-            className="absolute inset-0"
-            style={{ background: 'radial-gradient(circle at 30% 40%, #2a2a2a 0%, #131313 60%, #0e0e0e 100%)' }}
-          />
-          <div
-            className="absolute inset-0 opacity-[0.04]"
-            style={{
-              backgroundImage:
-                'linear-gradient(#e5e2e1 1px, transparent 1px), linear-gradient(90deg, #e5e2e1 1px, transparent 1px)',
-              backgroundSize: '48px 48px',
-            }}
-          />
-          {filtered.map((venue, i) => {
-            const positions = [
-              { top: '25%', left: '30%' },
-              { top: '50%', left: '55%' },
-              { top: '65%', left: '25%' },
-              { top: '35%', left: '70%' },
-              { top: '75%', left: '60%' },
-            ]
-            const pos = positions[i % positions.length]
-            return (
-              <div
-                key={venue.id}
-                className={`absolute group cursor-pointer transition-all duration-300 ${
-                  activeVenue === venue.id ? 'scale-125 z-10' : 'hover:scale-110'
-                }`}
-                style={{ top: pos.top, left: pos.left }}
-                onClick={() => setActiveVenue(venue.id)}
-              >
-                <div
-                  className={`p-2 rounded-full ring-2 ring-white/10 ${
-                    venue.verified
-                      ? 'bg-primary-container'
-                      : 'bg-surface-container border border-outline-variant/30'
-                  }`}
-                >
-                  <span
-                    className={`material-symbols-outlined text-lg ${
-                      venue.verified ? 'text-black' : 'text-on-surface'
-                    }`}
-                    style={{ fontVariationSettings: "'FILL' 1" }}
-                  >
-                    {venue.verified ? 'stadium' : 'sports_bar'}
-                  </span>
-                </div>
-                <div className="absolute -top-10 left-1/2 -translate-x-1/2 opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap glass-card px-3 py-1.5 text-[10px] font-label-caps border border-outline-variant/30 shadow-lg">
-                  {venue.name}
-                </div>
-              </div>
-            )
-          })}
-          <div className="absolute top-md left-md glass-card px-md py-sm flex items-center gap-2 border border-outline-variant/30 shadow-lg">
-            <span className="w-2.5 h-2.5 bg-secondary-fixed rounded-full pulse-live" />
-            <span className="font-label-caps text-[10px] tracking-widest uppercase font-bold text-on-surface">
-              Nairobi &amp; beyond
-            </span>
-          </div>
+        <div className="w-full md:w-[58%] h-[320px] md:h-auto md:min-h-[calc(100vh-72px)] relative z-0">
+          <VenueMap venues={venues} activeId={activeId} onSelect={setActiveId} me={me} />
         </div>
       </section>
 
-      <footer className="bg-surface-container-lowest border-t border-outline-variant/30 py-lg px-gutter">
-        <div className="max-w-container-max mx-auto flex flex-col md:flex-row justify-between items-center gap-md">
-          <div className="text-center md:text-left">
-            <h4 className="font-display-md text-headline-md font-black uppercase text-primary-container mb-xs">
-              Hosting a Watch Party?
-            </h4>
-            <p className="text-on-surface-variant text-sm font-body-md">
-              Get your venue listed and reach thousands of fans.
-            </p>
-          </div>
-          <button
-            onClick={() => setShowSubmit(true)}
-            className="btn-primary inline-flex items-center gap-2 px-6 py-3 font-montserrat text-sm uppercase tracking-wider glow-gold active:scale-[0.98] transition-all"
-          >
-            Add Your Venue
-            <span className="material-symbols-outlined text-[18px]">add_location_alt</span>
-          </button>
-        </div>
-      </footer>
-
-      {showSubmit && <SubmitVenueModal onClose={() => setShowSubmit(false)} />}
+      {showSubmit && (
+        <SubmitVenue
+          defaultCountry={country || user?.country || guessCountry()}
+          onClose={() => setShowSubmit(false)}
+        />
+      )}
     </SiteShell>
   )
 }
 
-function SubmitVenueModal({ onClose }: { onClose: () => void }) {
+/** Suggest a venue in any country. Reviewed before it appears publicly. */
+function SubmitVenue({ defaultCountry, onClose }: { defaultCountry: string; onClose: () => void }) {
   const [form, setForm] = useState({
     name: '',
     address: '',
-    city: 'Nairobi',
+    city: '',
     county: '',
-    country: 'Kenya',
+    country: defaultCountry,
     description: '',
     contact: '',
   })
-  const [submitting, setSubmitting] = useState(false)
+  const [coords, setCoords] = useState<[number, number] | null>(null)
+  const [busy, setBusy] = useState(false)
   const [done, setDone] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+  const [error, setError] = useState('')
+  const set = (k: keyof typeof form, v: string) => setForm((f) => ({ ...f, [k]: v }))
 
-  function set(key: keyof typeof form, value: string) {
-    setForm((f) => ({ ...f, [key]: value }))
+  function useMyLocation() {
+    navigator.geolocation?.getCurrentPosition(
+      (pos) => setCoords([pos.coords.latitude, pos.coords.longitude]),
+      () => setError('Location permission was denied. We’ll find the venue from its address instead.'),
+    )
   }
 
   async function submit(e: React.FormEvent) {
     e.preventDefault()
-    setError(null)
-    if (!form.name.trim() || !form.address.trim() || !form.city.trim()) {
-      setError('Name, address and city are required.')
-      return
+    if (!form.name.trim() || !form.address.trim() || !form.city.trim() || !form.country) {
+      return setError('Name, address, city and country are required.')
     }
-    setSubmitting(true)
+    setBusy(true)
+    setError('')
     try {
       await api.submitVenue({
         name: form.name.trim(),
         address: form.address.trim(),
         city: form.city.trim(),
         county: form.county.trim() || undefined,
-        country: form.country.trim() || 'Kenya',
+        country: form.country,
+        lat: coords?.[0],
+        lng: coords?.[1],
         description: form.description.trim() || undefined,
         contact: form.contact.trim() || undefined,
       })
       setDone(true)
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Could not submit venue.')
+      setError(err instanceof ApiError ? err.message : 'Could not submit the venue.')
     } finally {
-      setSubmitting(false)
+      setBusy(false)
     }
   }
 
-  const field =
-    'w-full bg-surface-container-lowest/80 border border-outline-variant/30 rounded-lg py-3 px-4 text-on-surface focus:outline-none focus:border-primary-container focus:ring-1 focus:ring-primary-container/20 transition-all font-body-md'
-
   return (
-    <div
-      className="fixed inset-0 z-[100] flex items-center justify-center p-gutter bg-black/70 backdrop-blur-sm"
-      onClick={onClose}
-    >
-      <div
-        className="w-full max-w-lg bg-surface-container border border-outline-variant/30 rounded-2xl p-lg relative max-h-[90vh] overflow-y-auto"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <button
-          onClick={onClose}
-          className="absolute top-md right-md text-on-surface-variant hover:text-on-surface"
-        >
-          <span className="material-symbols-outlined">close</span>
-        </button>
-
+    <div className="fixed inset-0 z-[70] bg-black/60 flex items-center justify-center p-gutter" role="dialog" aria-modal="true" aria-labelledby="add-venue-title">
+      <div className="w-full max-w-lg bg-surface-container border border-outline-variant/30 rounded-2xl p-lg max-h-[90vh] overflow-y-auto">
+        <div className="flex items-center justify-between mb-md">
+          <h2 id="add-venue-title" className="font-headline-md text-[18px] font-bold text-on-background">Add a watch party venue</h2>
+          <button type="button" onClick={onClose} aria-label="Close" className="text-on-surface-variant hover:text-on-surface cursor-pointer">
+            <span className="material-symbols-outlined">close</span>
+          </button>
+        </div>
         {done ? (
-          <div className="text-center py-lg space-y-md">
-            <span className="material-symbols-outlined text-secondary-fixed text-[48px]">check_circle</span>
-            <h3 className="font-headline-lg text-headline-lg text-on-background">Submitted for review</h3>
-            <p className="font-body-md text-body-md text-on-surface-variant">
-              Thanks! We&apos;ll verify your venue and add it to the map shortly.
-            </p>
-            <button onClick={onClose} className="btn-primary px-lg py-md rounded-lg font-bold uppercase text-sm">
-              Done
-            </button>
+          <div className="space-y-md">
+            <p className="text-on-surface-variant">Thanks. We&apos;ll check the details and list it soon.</p>
+            <button type="button" onClick={onClose} className="btn-primary w-full py-2.5 rounded-xl font-bold cursor-pointer">Done</button>
           </div>
         ) : (
-          <form onSubmit={submit} className="space-y-md">
-            <h3 className="font-display-md text-headline-lg font-black text-primary-container uppercase">
-              List your venue
-            </h3>
-            {error && (
-              <div className="flex items-start gap-sm bg-error-container/15 border border-error-container/30 text-on-error-container rounded-lg px-md py-sm">
-                <span className="material-symbols-outlined text-[18px]">error</span>
-                <p className="font-body-md text-body-md">{error}</p>
-              </div>
-            )}
-            <input className={field} placeholder="Venue name *" value={form.name} onChange={(e) => set('name', e.target.value)} />
-            <input className={field} placeholder="Street address *" value={form.address} onChange={(e) => set('address', e.target.value)} />
-            <div className="grid grid-cols-2 gap-md">
-              <input className={field} placeholder="City *" value={form.city} onChange={(e) => set('city', e.target.value)} />
-              <input className={field} placeholder="County" value={form.county} onChange={(e) => set('county', e.target.value)} />
+          <form onSubmit={submit} className="space-y-sm" noValidate>
+            <input className={field} placeholder="Venue name" value={form.name} onChange={(e) => set('name', e.target.value)} />
+            <input className={field} placeholder="Street address" value={form.address} onChange={(e) => set('address', e.target.value)} />
+            <div className="grid grid-cols-2 gap-sm">
+              <input className={field} placeholder="City" value={form.city} onChange={(e) => set('city', e.target.value)} />
+              <input className={field} placeholder="State / region (optional)" value={form.county} onChange={(e) => set('county', e.target.value)} />
             </div>
-            <input className={field} placeholder="Country" value={form.country} onChange={(e) => set('country', e.target.value)} />
-            <input className={field} placeholder="Contact (phone / email)" value={form.contact} onChange={(e) => set('contact', e.target.value)} />
-            <textarea
-              className={`${field} min-h-[80px] resize-y`}
-              placeholder="What's the vibe? Screens, food, capacity…"
-              value={form.description}
-              onChange={(e) => set('description', e.target.value)}
-            />
-            <button
-              type="submit"
-              disabled={submitting}
-              className="w-full btn-primary py-3 rounded-lg font-montserrat font-bold uppercase tracking-wider text-sm glow-gold active:scale-[0.98] transition-all disabled:opacity-60"
-            >
-              {submitting ? 'Submitting…' : 'Submit for review'}
+            <CountrySelect className={field} value={form.country} onChange={(v) => set('country', v)} required />
+            <textarea className={field} rows={3} placeholder="What makes it a good place to watch? (optional)" value={form.description} onChange={(e) => set('description', e.target.value)} />
+            <input className={field} placeholder="Phone or social handle (optional)" value={form.contact} onChange={(e) => set('contact', e.target.value)} />
+            <button type="button" onClick={useMyLocation} className="text-[13px] text-primary-container hover:underline cursor-pointer">
+              {coords ? 'Using your current location for the pin' : 'I’m at the venue: use my location for the pin'}
+            </button>
+            {error && <p role="alert" className="text-[13px] text-on-error-container">{error}</p>}
+            <button type="submit" disabled={busy} className="btn-primary w-full py-2.5 rounded-xl font-bold disabled:opacity-60 cursor-pointer">
+              {busy ? 'Sending…' : 'Submit for review'}
             </button>
           </form>
         )}

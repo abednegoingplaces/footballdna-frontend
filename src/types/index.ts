@@ -9,6 +9,7 @@ export interface User {
   favorite_team?: string | null
   favorite_team_crest?: string | null
   favorite_competition?: string | null
+  country?: string | null
   tactical_style?: string | null
   rivalry_level?: number | null
   total_points: number

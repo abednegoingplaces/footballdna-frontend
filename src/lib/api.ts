@@ -155,6 +155,7 @@ export interface RegisterPayload {
   email: string
   password: string
   full_name?: string
+  country?: string
   favorite_team?: string
   tactical_style?: string
   rivalry_level?: number
@@ -195,6 +196,7 @@ export const api = {
     favorite_team?: string
     favorite_team_crest?: string | null
     favorite_competition?: string
+    country?: string
     tactical_style?: string
     rivalry_level?: number
   }) => request<User>('/users/me/interests', { method: 'PUT', body: payload, auth: true }),
@@ -247,6 +249,7 @@ export const api = {
 
   // venues
   venues: (params?: {
+    q?: string
     city?: string
     county?: string
     country?: string
