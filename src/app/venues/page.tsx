@@ -136,7 +136,7 @@ export default function VenuesPage() {
                 onClick={() => setActiveVenue(venue.id)}
                 className={`glass-card p-md cursor-pointer transition-all hover:bg-white/[0.04] border ${
                   activeVenue === venue.id
-                    ? 'border-primary-container shadow-[0_0_15px_rgba(233,196,0,0.25)]'
+                    ? 'border-primary-container shadow-[0_0_15px_rgba(198,255,61,0.25)]'
                     : 'border-outline-variant/30'
                 }`}
               >
@@ -223,7 +223,7 @@ export default function VenuesPage() {
                 <div
                   className={`p-2 rounded-full ring-2 ring-white/10 ${
                     venue.verified
-                      ? 'bg-primary-container shadow-[0_0_15px_rgba(233,196,0,0.5)]'
+                      ? 'bg-primary-container shadow-[0_0_15px_rgba(198,255,61,0.5)]'
                       : 'bg-surface-container border border-outline-variant/30'
                   }`}
                 >

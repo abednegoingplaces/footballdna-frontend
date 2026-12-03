@@ -269,7 +269,7 @@ function ScoreInput({ value, onChange }: { value: string; onChange: (v: string) 
       value={value}
       onChange={(e) => onChange(e.target.value.replace(/[^0-9]/g, ''))}
       className="w-12 h-12 text-center bg-surface-container-lowest border border-outline-variant/40 rounded-lg text-on-background font-stats-number text-stats-number focus:outline-none focus:border-primary-container focus:ring-1 focus:ring-primary-container/30 transition-all"
-      placeholder="0"
+      placeholder="–"
     />
   )
 }

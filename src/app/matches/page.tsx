@@ -287,7 +287,8 @@ function Standings({ league }: { league: string }) {
         <div key={g.group || Math.random()} className="glass-card rounded-2xl overflow-hidden">
           <div className="px-md py-sm bg-primary-container/5 border-b border-outline-variant/15">
             <h3 className="font-display-md text-headline-md font-black uppercase text-primary-container">
-              {g.group || leagueName(league)}
+              {/* football-data labels plain league tables oddly; only real groups/phases get their own title */}
+              {g.group && /group|phase/i.test(g.group) ? g.group : leagueName(league)}
             </h3>
           </div>
           <table className="w-full text-left">

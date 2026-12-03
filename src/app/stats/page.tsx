@@ -89,7 +89,7 @@ export default function StatsPage() {
   }, [shots])
 
   const teamColors = useMemo(() => {
-    const palette = ['#e9c400', '#00ff87']
+    const palette = ['#c6ff3d', '#38e1ff']
     const map: Record<string, string> = {}
     teams.forEach((t, i) => (map[t.name] = palette[i % palette.length]))
     return map
@@ -257,7 +257,7 @@ function ShotMap({ shots, teamColors }: { shots: Shot[]; teamColors: Record<stri
       {/* penalty spot */}
       <circle cx="108" cy="40" r="0.4" fill="rgba(208,198,171,0.4)" />
       {/* goal */}
-      <line x1="120" y1="36" x2="120" y2="44" stroke="#e9c400" strokeWidth="0.8" />
+      <line x1="120" y1="36" x2="120" y2="44" stroke="#c6ff3d" strokeWidth="0.8" />
 
       {shots.map((s, i) => {
         if (!s.location || s.location.length < 2) return null

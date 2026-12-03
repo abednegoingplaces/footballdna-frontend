@@ -27,5 +27,5 @@ export function teamColor(name?: string | null): string {
 
 export function teamGradient(name?: string | null): string {
   const c = teamColor(name)
-  return `linear-gradient(135deg, color-mix(in srgb, ${c} 80%, transparent) 0%, color-mix(in srgb, ${c} 20%, transparent) 50%, #0f0f0f 100%)`
+  return `linear-gradient(135deg, color-mix(in srgb, ${c} 80%, transparent) 0%, color-mix(in srgb, ${c} 20%, transparent) 50%, #0b1120 100%)`
 }

@@ -293,7 +293,7 @@ function AuthCard() {
 
               <label className="flex items-start gap-3 px-1 mt-1 cursor-pointer">
                 <input
-                  className="mt-1 w-4 h-4 accent-[#e9c400] bg-surface-container-highest border-outline-variant/50 rounded"
+                  className="mt-1 w-4 h-4 accent-[#c6ff3d] bg-surface-container-highest border-outline-variant/50 rounded"
                   type="checkbox"
                   checked={agreed}
                   onChange={(e) => setAgreed(e.target.checked)}

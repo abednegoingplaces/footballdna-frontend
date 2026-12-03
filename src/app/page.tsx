@@ -3,8 +3,8 @@
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import { SiteHeader, MobileNav } from '@/components/layout/SiteShell'
-import { TeamCrest } from '@/components/ui'
-import { nationFlag } from '@/lib/nationColors'
+import { Flag, TeamCrest } from '@/components/ui'
+import { NATION_ISO } from '@/lib/nationColors'
 import { teamGradient } from '@/lib/teamColors'
 import { leagueName, matchLabel } from '@/lib/league'
 import { api } from '@/lib/api'
@@ -105,7 +105,7 @@ export default function Home() {
               <div className="flex flex-wrap gap-md pt-sm">
                 <Link
                   href="/profile/build"
-                  className="bg-primary-container text-on-primary-fixed px-lg py-md rounded-xl font-headline-md text-headline-md font-extrabold glow-gold transition-all duration-300 active:scale-95 text-center shadow-[0_4px_24px_rgba(233,196,0,0.2)]"
+                  className="bg-primary-container text-on-primary-fixed px-lg py-md rounded-xl font-headline-md text-headline-md font-extrabold glow-gold transition-all duration-300 active:scale-95 text-center shadow-[0_4px_24px_rgba(198,255,61,0.2)]"
                 >
                   Build My DNA
                 </Link>
@@ -206,10 +206,14 @@ export default function Home() {
                     className="h-24 w-full relative flex items-center justify-center"
                     style={{ background: teamGradient(player.club) }}
                   >
-                    <span className="text-[40px] leading-none drop-shadow-[0_2px_6px_rgba(0,0,0,0.5)] select-none">
-                      {nationFlag(player.nation)}
+                    {/* Initials read on every OS (Windows can't draw flag emoji) */}
+                    <span className="font-display-lg text-[40px] leading-none text-white/90 drop-shadow-[0_2px_6px_rgba(0,0,0,0.5)] select-none relative z-10">
+                      {player.name.split(' ').map((w) => w[0]).join('').slice(0, 2)}
                     </span>
                     <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent" />
+                    {NATION_ISO[player.nation] && (
+                      <Flag code={NATION_ISO[player.nation]} size="sm" className="absolute top-2 right-2 z-10 shadow" />
+                    )}
                   </div>
                   <div className="p-sm space-y-xs">
                     <p className="font-headline-md text-[13px] font-black uppercase tracking-tight text-on-background truncate">
@@ -271,7 +275,7 @@ export default function Home() {
             <div className="pt-md">
               <Link
                 href="/matches"
-                className="inline-flex items-center gap-sm bg-primary-container text-on-primary-fixed px-lg py-md rounded-xl font-label-caps text-label-caps font-black tracking-widest uppercase hover:shadow-[0_0_30px_rgba(233,196,0,0.4)] transition-all active:scale-95"
+                className="inline-flex items-center gap-sm bg-primary-container text-on-primary-fixed px-lg py-md rounded-xl font-label-caps text-label-caps font-black tracking-widest uppercase hover:shadow-[0_0_30px_rgba(198,255,61,0.4)] transition-all active:scale-95"
               >
                 <span className="material-symbols-outlined text-[20px]">calendar_month</span>
                 {live ? "See Today's Matches" : 'View Fixtures'}

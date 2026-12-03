@@ -127,7 +127,7 @@ export default function LeaderboardPage() {
             {/* Sticky "you" row when outside the top 100 */}
             {me && !meInTop && (
               <div className="sticky bottom-20 md:bottom-4 z-10">
-                <div className="glass-card rounded-2xl border border-primary-container/40 shadow-[0_0_24px_rgba(233,196,0,0.18)]">
+                <div className="glass-card rounded-2xl border border-primary-container/40 shadow-[0_0_24px_rgba(198,255,61,0.18)]">
                   <Row row={me} isMe highlightYou />
                 </div>
               </div>

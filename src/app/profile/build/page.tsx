@@ -54,7 +54,9 @@ export default function BuildProfilePage() {
     setTeamsError('')
     api
       .teams(formData.favorite_competition)
-      .then((list) => setTeams([...list].sort((a, b) => a.name.localeCompare(b.name))))
+      .then((list) =>
+        setTeams([...list].sort((a, b) => (a.short_name || a.name).localeCompare(b.short_name || b.name)))
+      )
       .catch(() => setTeamsError('Could not load clubs. Try again in a moment.'))
       .finally(() => setTeamsLoading(false))
   }, [step, formData.favorite_competition])
@@ -116,7 +118,7 @@ export default function BuildProfilePage() {
 
   return (
     <div className="bg-background text-on-background min-h-screen pb-20 md:pb-0 font-inter flex flex-col">
-      <header className="fixed top-0 w-full z-50 bg-surface/80 backdrop-blur-xl border-b border-outline-variant/30 shadow-[0_0_20px_rgba(255,215,0,0.1)]">
+      <header className="fixed top-0 w-full z-50 bg-surface/80 backdrop-blur-xl border-b border-outline-variant/30 shadow-[0_0_20px_rgba(198,255,61,0.1)]">
         <div className="flex justify-between items-center px-gutter py-md max-w-container-max mx-auto">
           <Link href="/" className="font-display-md text-headline-md font-black tracking-tighter text-primary-container">
             FootballDNA
@@ -135,7 +137,7 @@ export default function BuildProfilePage() {
       <div className="pt-[88px] flex-grow flex flex-col min-h-screen">
         <div className="w-full bg-white/5 h-1">
           <div
-            className="h-full bg-primary-container transition-all duration-300 shadow-[0_0_8px_#e9c400]"
+            className="h-full bg-primary-container transition-all duration-300 shadow-[0_0_8px_#c6ff3d]"
             style={{ width: `${progress}%` }}
           />
         </div>
@@ -236,7 +238,7 @@ export default function BuildProfilePage() {
                           }
                           className={`ds-card relative overflow-hidden text-left transition-all hover:scale-[1.02] border border-outline-variant/30 ${
                             isSelected
-                              ? 'ring-2 ring-primary-container shadow-[0_0_20px_rgba(233,196,0,0.3)] border-primary-container'
+                              ? 'ring-2 ring-primary-container shadow-[0_0_20px_rgba(198,255,61,0.3)] border-primary-container'
                               : 'hover:bg-white/[0.02]'
                           }`}
                         >
@@ -296,7 +298,7 @@ export default function BuildProfilePage() {
                       onClick={() => setFormData({ ...formData, tactical_style: t.id })}
                       className={`glass-card p-6 text-center cursor-pointer transition-all border ${
                         isSelected
-                          ? 'border-primary-container bg-[rgba(233,196,0,0.08)] shadow-[0_0_16px_rgba(233,196,0,0.2)]'
+                          ? 'border-primary-container bg-[rgba(198,255,61,0.08)] shadow-[0_0_16px_rgba(198,255,61,0.2)]'
                           : 'border-outline-variant/30 hover:bg-white/[0.04]'
                       }`}
                     >
@@ -373,8 +375,8 @@ export default function BuildProfilePage() {
               </div>
 
               {/* Badge card */}
-              <div className="relative rounded-3xl border border-primary-container/30 bg-gradient-to-b from-surface-container/80 to-surface-container-lowest/90 p-lg overflow-hidden shadow-[0_0_40px_rgba(233,196,0,0.15)]">
-                <div className="absolute inset-0 opacity-[0.06] bg-[radial-gradient(circle_at_top,#e9c400,transparent_60%)] pointer-events-none" />
+              <div className="relative rounded-3xl border border-primary-container/30 bg-gradient-to-b from-surface-container/80 to-surface-container-lowest/90 p-lg overflow-hidden shadow-[0_0_40px_rgba(198,255,61,0.15)]">
+                <div className="absolute inset-0 opacity-[0.06] bg-[radial-gradient(circle_at_top,#c6ff3d,transparent_60%)] pointer-events-none" />
                 <div className="relative space-y-md">
                   <div
                     className="w-20 h-20 mx-auto rounded-full border-2 flex items-center justify-center font-black text-2xl text-white uppercase"

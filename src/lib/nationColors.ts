@@ -20,7 +20,7 @@ export const NATION_COLORS: Record<string, string> = {
 export function nationGradient(name: string): string {
   const key = name.toUpperCase().trim()
   const color = NATION_COLORS[key] || '#2a2a2a'
-  return `linear-gradient(135deg, ${color}cc 0%, ${color}33 50%, #0f0f0f 100%)`
+  return `linear-gradient(135deg, ${color}cc 0%, ${color}33 50%, #0b1120 100%)`
 }
 
 export function nationColor(name: string): string {
