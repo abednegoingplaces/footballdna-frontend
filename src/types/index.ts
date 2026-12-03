@@ -22,6 +22,8 @@ export interface AuthResponse {
   refresh_token: string
   token_type: string
   user: User
+  /** True when this request created the account. */
+  new_user?: boolean
 }
 
 export type MatchStatus = 'scheduled' | 'live' | 'finished' | string

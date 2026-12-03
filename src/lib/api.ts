@@ -167,6 +167,9 @@ export const api = {
   // auth
   register: (payload: RegisterPayload) =>
     request<AuthResponse>('/auth/register', { method: 'POST', body: payload }),
+  googleConfig: () => request<{ client_id: string | null }>('/auth/google/config'),
+  googleLogin: (credential: string) =>
+    request<AuthResponse>('/auth/google', { method: 'POST', body: { credential } }),
   login: (email: string, password: string) =>
     request<AuthResponse>('/auth/login', { method: 'POST', body: { email, password } }),
 
