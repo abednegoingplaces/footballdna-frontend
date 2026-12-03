@@ -8,7 +8,7 @@ import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { Suspense, useEffect, useState } from 'react'
 import { useAuth } from '@/lib/auth'
-import { ApiError } from '@/lib/api'
+import { api, ApiError } from '@/lib/api'
 import { PasswordInput } from '@/components/ui'
 import { Logo } from '@/components/brand/Logo'
 import { GoogleSignInButton, LastUsedBadge } from '@/components/GoogleSignInButton'
@@ -39,6 +39,14 @@ function AuthForm() {
   const [confirm, setConfirm] = useState('')
   const [username, setUsername] = useState('')
   const [fullName, setFullName] = useState('')
+
+  const [resetAvailable, setResetAvailable] = useState(false)
+  useEffect(() => {
+    api
+      .authFeatures()
+      .then((f) => setResetAvailable(f.password_reset))
+      .catch(() => {})
+  }, [])
 
   useEffect(() => {
     const saved = window.localStorage.getItem(LAST_METHOD_KEY)
@@ -159,7 +167,14 @@ function AuthForm() {
             <input id="email" type="email" className={inputCls} autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
           </div>
           <div>
-            <label className={labelCls} htmlFor="password">Password</label>
+            <div className="flex items-baseline justify-between">
+              <label className={labelCls} htmlFor="password">Password</label>
+              {mode === 'login' && resetAvailable && (
+                <Link href="/forgot-password" className="text-[13px] text-primary-container hover:underline">
+                  Forgot password?
+                </Link>
+              )}
+            </div>
             <PasswordInput
               id="password"
               className={inputCls}

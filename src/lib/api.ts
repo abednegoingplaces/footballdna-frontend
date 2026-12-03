@@ -167,6 +167,15 @@ export const api = {
   // auth
   register: (payload: RegisterPayload) =>
     request<AuthResponse>('/auth/register', { method: 'POST', body: payload }),
+  authFeatures: () =>
+    request<{ google_client_id: string | null; password_reset: boolean }>('/auth/features'),
+  requestPasswordReset: (email: string) =>
+    request<{ message: string }>('/auth/password-reset/request', { method: 'POST', body: { email } }),
+  confirmPasswordReset: (token: string, new_password: string) =>
+    request<{ message: string }>('/auth/password-reset/confirm', {
+      method: 'POST',
+      body: { token, new_password },
+    }),
   googleConfig: () => request<{ client_id: string | null }>('/auth/google/config'),
   googleLogin: (credential: string) =>
     request<AuthResponse>('/auth/google', { method: 'POST', body: { credential } }),
