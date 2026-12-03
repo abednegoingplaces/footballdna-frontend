@@ -1,38 +1,21 @@
 import type { Metadata } from "next";
-import { Anton, Hanken_Grotesk, Montserrat, Inter, JetBrains_Mono } from "next/font/google";
+// Fonts ship with the app (npm @fontsource) instead of being fetched from
+// Google at build time, which made Vercel builds fail when Google was slow.
+import "@fontsource/anton/400.css";
+import "@fontsource/hanken-grotesk/400.css";
+import "@fontsource/hanken-grotesk/500.css";
+import "@fontsource/hanken-grotesk/700.css";
+import "@fontsource/montserrat/400.css";
+import "@fontsource/montserrat/700.css";
+import "@fontsource/montserrat/800.css";
+import "@fontsource/montserrat/900.css";
+import "@fontsource/inter/400.css";
+import "@fontsource/inter/500.css";
+import "@fontsource/inter/600.css";
+import "@fontsource/jetbrains-mono/700.css";
 import "./globals.css";
 import { AuthProvider } from "@/lib/auth";
 import { LeagueProvider } from "@/lib/league";
-
-const anton = Anton({
-  weight: "400",
-  subsets: ["latin"],
-  variable: "--font-anton",
-});
-
-const hanken = Hanken_Grotesk({
-  subsets: ["latin"],
-  variable: "--font-hanken",
-  weight: ["400", "500", "700"],
-});
-
-const montserrat = Montserrat({
-  subsets: ["latin"],
-  variable: "--font-montserrat",
-  weight: ["400", "700", "800", "900"],
-});
-
-const inter = Inter({
-  subsets: ["latin"],
-  variable: "--font-inter",
-  weight: ["400", "500", "600"],
-});
-
-const jetbrainsMono = JetBrains_Mono({
-  subsets: ["latin"],
-  variable: "--font-jetbrains",
-  weight: ["700"],
-});
 
 export const metadata: Metadata = {
   title: "FootballDNA | Your Club. Your Calls. All Season.",
@@ -41,7 +24,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`dark ${anton.variable} ${hanken.variable} ${montserrat.variable} ${inter.variable} ${jetbrainsMono.variable}`}>
+    <html lang="en" className="dark">
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />

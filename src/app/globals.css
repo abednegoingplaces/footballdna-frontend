@@ -1,5 +1,14 @@
 @import "tailwindcss";
 
+/* Font families (files come from @fontsource, imported in layout.tsx) */
+:root {
+  --font-anton: "Anton";
+  --font-hanken: "Hanken Grotesk";
+  --font-montserrat: "Montserrat";
+  --font-inter: "Inter";
+  --font-jetbrains: "JetBrains Mono";
+}
+
 /* ═══════════════════ DESIGN SYSTEM TOKENS ═══════════════════ */
 @theme {
   /* ── Colors ── */
