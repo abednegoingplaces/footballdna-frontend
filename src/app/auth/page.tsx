@@ -120,7 +120,7 @@ function AuthForm() {
   return (
     <div className="w-full max-w-sm">
       <h1 className="font-display-md text-display-md text-on-background uppercase">
-        {mode === 'login' ? 'Welcome back' : 'Welcome'}
+        {mode === 'login' ? 'Sign in' : 'Create account'}
       </h1>
       <p className="mt-xs text-on-surface-variant">
         {mode === 'login' ? 'Sign in to make your predictions.' : 'Create a free account to start predicting.'}
@@ -251,7 +251,7 @@ export default function AuthPage() {
           <Suspense
             fallback={
               <div className="w-full max-w-sm">
-                <h1 className="font-display-md text-display-md text-on-background uppercase">Welcome back</h1>
+                <h1 className="font-display-md text-display-md text-on-background uppercase">Sign in</h1>
                 <p className="mt-xs text-on-surface-variant">Sign in to make your predictions.</p>
               </div>
             }
