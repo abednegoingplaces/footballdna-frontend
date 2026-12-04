@@ -227,3 +227,43 @@ export interface ImportStatus {
   done: { code: string; name: string; full: boolean; venues: number; error?: string }[]
   started_at: string | null
 }
+
+export interface SeasonStats {
+  competition: string
+  season: string
+  season_start_year: number | null
+  summary: {
+    total_goals: number
+    matches_played: number
+    goals_per_match: number | null
+    best_attack: string | null
+    best_defence: string | null
+  }
+  scorers: {
+    rank: number
+    player: string
+    nationality?: string | null
+    team?: string | null
+    team_crest?: string | null
+    goals: number
+    assists?: number | null
+    penalties?: number | null
+    played: number
+    goals_per_game: number | null
+  }[]
+  teams: {
+    position: number
+    group?: string | null
+    team: string
+    crest?: string | null
+    played: number
+    points: number
+    goals_for: number
+    goals_against: number
+    goal_difference: number
+    form?: string | null
+    points_per_game: number | null
+    scored_per_game: number | null
+    conceded_per_game: number | null
+  }[]
+}

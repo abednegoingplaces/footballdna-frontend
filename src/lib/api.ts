@@ -5,6 +5,7 @@
 
 import type {
   AuthResponse,
+  SeasonStats,
   ImportStatus,
   PendingVenue,
   PromotionRequest,
@@ -307,6 +308,8 @@ export const api = {
     request<ScorerList>('/players/scorers', { query: { limit, competition: league } }),
 
   // stats (StatsBomb advanced analytics)
+  seasonStats: (league?: string, season?: number) =>
+    request<SeasonStats>('/stats/season', { query: { competition: league, season } }),
   statsSource: () => request<StatsSource>('/stats/source'),
   statsCompetitions: () => request<StatsCompetition[]>('/stats/competitions'),
   statsMatches: (competitionId: number, seasonId: number) =>

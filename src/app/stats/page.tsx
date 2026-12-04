@@ -9,6 +9,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { SiteShell } from '@/components/layout/SiteShell'
 import { api, ApiError } from '@/lib/api'
 import type { Shot, StatsCompetition, StatsMatch, StatsSource } from '@/types'
+import { SeasonStats } from '@/components/stats/SeasonStats'
 
 export default function StatsPage() {
   const [source, setSource] = useState<StatsSource | null>(null)
@@ -31,6 +32,8 @@ export default function StatsPage() {
       const [src, comps] = await Promise.all([api.statsSource(), api.statsCompetitions()])
       setSource(src)
       setCompetitions(comps)
+      // Newest season first (backend sorts): open it straight away.
+      if (comps.length) setCompKey((k) => k || `${comps[0].competition_id}:${comps[0].season_id}`)
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Could not load competitions.')
     } finally {
@@ -98,12 +101,13 @@ export default function StatsPage() {
   return (
     <SiteShell>
       <div className="px-gutter max-w-container-max mx-auto pt-lg space-y-md">
-        <div>
-          <h1 className="font-display-md text-display-md text-primary-container font-black uppercase tracking-tight">
-            Match stats: expected goals (xG)
-          </h1>
+        <h1 className="font-display-md text-display-md text-on-background uppercase">Deep stats</h1>
+        <SeasonStats />
+        <div className="pt-xl border-t border-outline-variant/20">
+          <h2 className="font-display-md text-[28px] text-on-background uppercase">Expected goals (xG) explorer</h2>
           <p className="font-body-lg text-body-lg text-on-surface-variant mt-xs">
-            Shot maps and expected goals, powered by StatsBomb.
+            Shot maps and xG from StatsBomb&apos;s free data. It covers past seasons and tournaments only (latest: Euro
+            2024, Copa Am&eacute;rica 2024, Bundesliga 2023/24), not the current season.
           </p>
         </div>
 

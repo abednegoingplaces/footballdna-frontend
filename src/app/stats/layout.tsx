@@ -1,9 +1,9 @@
 import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
-  title: 'Match stats',
+  title: 'Deep stats',
   description:
-    'Shot maps and expected goals (xG) from StatsBomb match data.',
+    'This season and last season in Europe's top leagues: top scorers, assists, team attack and defence, plus historical xG shot maps.',
   alternates: { canonical: '/stats' },
 }
 
