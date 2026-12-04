@@ -155,6 +155,11 @@ export default function VenuesPage() {
             {loading ? 'Loading…' : `${venues.length} ${venues.length === 1 ? 'venue' : 'venues'} in ${scope}`}
             {me && !loading && <span className="font-normal text-on-surface-variant">, nearest first</span>}
           </h2>
+          {!loading && venues.length >= 300 && (
+            <p className="-mt-sm mb-md text-[12px] text-on-surface-variant">
+              Showing the first 300. Search a city or use Near me to see the rest.
+            </p>
+          )}
 
           {error && (
             <p role="alert" className="mb-md text-[14px] text-on-error-container">
@@ -187,6 +192,13 @@ export default function VenuesPage() {
             </div>
           )}
 
+          <p className="mb-sm text-[11px] text-on-surface-variant">
+            Some venue data &copy;{' '}
+            <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" className="underline">
+              OpenStreetMap contributors
+            </a>
+            , available under the ODbL.
+          </p>
           <ul className={`space-y-md ${loading ? 'hidden' : ''}`}>
             {venues.map((v) => (
               <li
@@ -220,6 +232,9 @@ export default function VenuesPage() {
                 <p className="mt-1 text-[13px] text-on-surface-variant">
                   {[v.area, v.city, v.country].filter(Boolean).join(', ') || v.address}
                 </p>
+                {v.source === 'osm' && (
+                  <p className="mt-1 text-[11px] text-on-surface-variant">From OpenStreetMap</p>
+                )}
                 {v.deal && (
                   <p className="mt-sm text-[13px] text-on-background">
                     <span className="font-semibold text-primary-container">Fan deal:</span> {v.deal}

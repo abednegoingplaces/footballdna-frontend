@@ -135,6 +135,7 @@ export interface Venue {
   verified: boolean
   featured?: boolean
   deal?: string | null
+  source?: string | null
   distance_km?: number | null
 }
 
@@ -217,4 +218,12 @@ export interface PendingVenue {
   description?: string | null
   contact?: string | null
   created_at?: string | null
+}
+
+export interface ImportStatus {
+  running: boolean
+  current: { code: string; name: string; full: boolean } | null
+  queued: number
+  done: { code: string; name: string; full: boolean; venues: number; error?: string }[]
+  started_at: string | null
 }

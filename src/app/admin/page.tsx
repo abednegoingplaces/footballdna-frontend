@@ -9,7 +9,8 @@ import { SiteShell } from '@/components/layout/SiteShell'
 import { Skeleton } from '@/components/ui'
 import { api, ApiError } from '@/lib/api'
 import { useAuth } from '@/lib/auth'
-import type { PendingVenue, PromotionRequest, Venue } from '@/types'
+import type { ImportStatus, PendingVenue, PromotionRequest, Venue } from '@/types'
+import { countries } from '@/lib/countries'
 
 const field =
   'bg-surface-container-lowest border border-outline-variant/40 rounded-lg py-1.5 px-2 text-[13px] text-on-surface focus:outline-none focus:border-primary-container'
@@ -31,6 +32,7 @@ export default function AdminPage() {
     <SiteShell>
       <div className="max-w-container-max mx-auto px-gutter py-lg space-y-xl">
         <h1 className="font-display-md text-display-md text-on-background uppercase">Admin</h1>
+        <ImportVenues />
         <Promotions />
         <FeatureVenues />
         <Pending />
@@ -194,6 +196,66 @@ function Pending() {
           </li>
         ))}
       </ul>
+    </Section>
+  )
+}
+
+function ImportVenues() {
+  const [st, setSt] = useState<ImportStatus | null>(null)
+  const [error, setError] = useState('')
+
+  const poll = useCallback(() => {
+    api.adminImportStatus().then(setSt).catch(() => {})
+  }, [])
+  useEffect(() => {
+    poll()
+    const id = setInterval(poll, 10000) // also keeps the free server awake during long imports
+    return () => clearInterval(id)
+  }, [poll])
+
+  async function start(list: { code: string; name: string; full: boolean }[]) {
+    setError('')
+    try {
+      setSt(await api.adminImportVenues(list))
+    } catch (e) {
+      setError(e instanceof ApiError ? e.message : 'Could not start the import.')
+    }
+  }
+
+  const kenya = () => start([{ code: 'KE', name: 'Kenya', full: true }])
+  const world = () => start(countries().filter((c) => c.code !== 'KE' && c.code !== 'XK').map((c) => ({ code: c.code, name: c.name, full: false })))
+  const total = st?.done.reduce((n, d) => n + d.venues, 0) ?? 0
+
+  return (
+    <Section title="Import venues from OpenStreetMap">
+      <p className="text-[14px] text-on-surface-variant max-w-prose">
+        Kenya imports every named bar, pub and club in the country. &quot;All countries&quot; imports only football
+        venues (sports bars, fan zones, places tagged for soccer) so the free database doesn&apos;t overflow. Re-running
+        updates venues instead of duplicating them. Keep this page open while it runs.
+      </p>
+      <div className="flex flex-wrap gap-sm">
+        <button type="button" disabled={st?.running} onClick={kenya} className="btn-primary px-md py-2 rounded-lg font-bold cursor-pointer disabled:opacity-50">
+          Import all of Kenya
+        </button>
+        <button type="button" disabled={st?.running} onClick={world} className="filter-chip cursor-pointer disabled:opacity-50">
+          Import football venues in all countries
+        </button>
+      </div>
+      {error && <p className="text-[13px] text-on-error-container">{error}</p>}
+      {st && (st.running || st.done.length > 0) && (
+        <div className="rounded-xl border border-outline-variant/30 p-md space-y-xs text-[13px]">
+          <p className="text-on-background">
+            {st.running ? `Importing ${st.current?.name ?? '…'} (${st.queued} countries waiting)` : 'Finished'} · {total.toLocaleString()} venues so far
+          </p>
+          <ul className="max-h-48 overflow-y-auto text-on-surface-variant">
+            {[...st.done].reverse().map((d) => (
+              <li key={d.code + (d.error ?? '')}>
+                {d.name}: {d.error ? <span className="text-on-error-container">failed ({d.error})</span> : `${d.venues} venues`}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
     </Section>
   )
 }

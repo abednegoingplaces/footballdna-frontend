@@ -5,6 +5,7 @@
 
 import type {
   AuthResponse,
+  ImportStatus,
   PendingVenue,
   PromotionRequest,
   Competition,
@@ -289,6 +290,9 @@ export const api = {
     request<unknown>(`/admin/venues/${id}/feature`, { method: 'PATCH', body: { days, deal }, auth: true }),
   adminVerifyVenue: (id: string, verified: boolean) =>
     request<unknown>(`/admin/venues/${id}/verify`, { method: 'PATCH', body: { verified }, auth: true }),
+  adminImportVenues: (countries: { code: string; name: string; full: boolean }[]) =>
+    request<ImportStatus>('/admin/venues/import-osm', { method: 'POST', body: countries, auth: true }),
+  adminImportStatus: () => request<ImportStatus>('/admin/venues/import-osm', { auth: true }),
   adminPendingVenues: () =>
     request<{ submissions: PendingVenue[]; total: number }>('/admin/venues/pending', { auth: true }),
   adminApproveVenue: (id: string) => request<unknown>(`/admin/venues/${id}/approve`, { method: 'POST', auth: true }),
