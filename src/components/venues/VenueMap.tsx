@@ -51,11 +51,11 @@ export default function VenueMap({
           <CircleMarker
             key={v.id}
             center={[v.lat as number, v.lng as number]}
-            radius={activeId === v.id ? 11 : 8}
+            radius={activeId === v.id ? 11 : v.featured ? 10 : 8}
             eventHandlers={{ click: () => onSelect(v.id) }}
             pathOptions={{
-              color: '#070b14',
-              weight: 2,
+              color: v.featured ? '#c6ff3d' : '#070b14',
+              weight: v.featured ? 3 : 2,
               fillColor: v.verified ? '#c6ff3d' : '#9aa6c4',
               fillOpacity: 1,
             }}

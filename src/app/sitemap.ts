@@ -8,6 +8,7 @@ const PAGES: { path: string; freq: 'hourly' | 'daily' | 'monthly' }[] = [
   { path: '/leaderboard', freq: 'hourly' },
   { path: '/stats', freq: 'daily' },
   { path: '/venues', freq: 'daily' },
+  { path: '/venues/promote', freq: 'monthly' },
   { path: '/auth', freq: 'monthly' },
   { path: '/privacy', freq: 'monthly' },
   { path: '/terms', freq: 'monthly' },

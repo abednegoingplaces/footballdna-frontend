@@ -5,6 +5,7 @@
 // "Near me" let anyone find or add a venue anywhere.
 
 import dynamic from 'next/dynamic'
+import Link from 'next/link'
 import { useCallback, useEffect, useState } from 'react'
 import { SiteShell } from '@/components/layout/SiteShell'
 import { CountrySelect } from '@/components/CountrySelect'
@@ -105,7 +106,10 @@ export default function VenuesPage() {
           <div>
             <h1 className="font-display-md text-display-md text-on-background uppercase">Watch parties</h1>
             <p className="mt-xs text-on-surface-variant">
-              Sports bars and fan screenings showing the big games, anywhere in the world.
+              Sports bars and fan screenings showing the big games, anywhere in the world.{' '}
+              <Link href="/venues/promote" className="text-primary-container hover:underline whitespace-nowrap">
+                Own a venue? Get featured
+              </Link>
             </p>
           </div>
           <div className="grid gap-sm md:grid-cols-[220px_1fr_auto_auto]">
@@ -189,22 +193,38 @@ export default function VenuesPage() {
                 key={v.id}
                 onClick={() => setActiveId(v.id)}
                 className={`rounded-2xl p-md cursor-pointer border transition-colors ${
-                  activeId === v.id ? 'border-primary-container' : 'border-outline-variant/30 hover:bg-white/[0.03]'
+                  activeId === v.id
+                    ? 'border-primary-container'
+                    : v.featured
+                      ? 'border-primary-container/50 bg-primary-container/[0.04] hover:bg-primary-container/[0.07]'
+                      : 'border-outline-variant/30 hover:bg-white/[0.03]'
                 }`}
               >
                 <div className="flex justify-between items-start gap-sm">
                   <h3 className="font-headline-md text-[15px] font-bold text-on-background">{v.name}</h3>
-                  <span
-                    className={`shrink-0 text-[11px] px-2 py-0.5 rounded-full border ${
-                      v.verified ? 'border-primary-container/50 text-primary-container' : 'border-outline-variant/40 text-on-surface-variant'
-                    }`}
-                  >
-                    {v.verified ? 'Verified' : 'Community'}
+                  <span className="flex shrink-0 gap-1">
+                    {v.featured && (
+                      <span className="text-[11px] px-2 py-0.5 rounded-full bg-primary-container text-on-primary-fixed font-bold">
+                        Featured
+                      </span>
+                    )}
+                    <span
+                      className={`text-[11px] px-2 py-0.5 rounded-full border ${
+                        v.verified ? 'border-primary-container/50 text-primary-container' : 'border-outline-variant/40 text-on-surface-variant'
+                      }`}
+                    >
+                      {v.verified ? 'Verified' : 'Community'}
+                    </span>
                   </span>
                 </div>
                 <p className="mt-1 text-[13px] text-on-surface-variant">
                   {[v.area, v.city, v.country].filter(Boolean).join(', ') || v.address}
                 </p>
+                {v.deal && (
+                  <p className="mt-sm text-[13px] text-on-background">
+                    <span className="font-semibold text-primary-container">Fan deal:</span> {v.deal}
+                  </p>
+                )}
                 {v.description && <p className="mt-sm text-[13px] text-on-surface-variant line-clamp-2">{v.description}</p>}
                 <div className="mt-sm flex items-center justify-between">
                   <a

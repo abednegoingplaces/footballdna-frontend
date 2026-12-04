@@ -37,6 +37,10 @@ export default function PrivacyPage() {
           <strong>Watch-party suggestions</strong> you choose to submit (venue name, address, contact).
         </li>
         <li>
+          <strong>Requests to feature a venue:</strong> venue name, city, country, contact name and the phone or
+          email you give, used only to reply to you.
+        </li>
+        <li>
           <strong>Your location</strong>, only if you press &quot;Near me&quot; or choose to pin a venue
           you&apos;re at. &quot;Near me&quot; uses it in your browser to sort venues and doesn&apos;t store it; a
           venue pin is saved with that venue.
@@ -45,7 +49,10 @@ export default function PrivacyPage() {
 
       <h2>What we don&apos;t do</h2>
       <ul>
-        <li>No advertising, no ad trackers and no analytics cookies.</li>
+        <li>
+          No ad networks, no ad trackers and no analytics cookies. Venues can pay to be featured on Watch Parties;
+          those listings are labelled &quot;Featured&quot; and use no tracking.
+        </li>
         <li>We don&apos;t sell or share your data with anyone for marketing.</li>
       </ul>
 

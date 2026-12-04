@@ -133,6 +133,8 @@ export interface Venue {
   lng?: number | null
   description?: string | null
   verified: boolean
+  featured?: boolean
+  deal?: string | null
   distance_km?: number | null
 }
 
@@ -191,4 +193,28 @@ export interface Shot {
   xg?: number | null
   outcome?: string | null
   location?: number[] | null
+}
+
+export interface PromotionRequest {
+  id: string
+  venue_name: string
+  city: string
+  country: string
+  contact_name: string
+  contact: string
+  deal?: string | null
+  message?: string | null
+  status: 'new' | 'contacted' | 'done' | 'declined' | string
+  created_at?: string | null
+}
+
+export interface PendingVenue {
+  id: string
+  name: string
+  address: string
+  city: string
+  country?: string | null
+  description?: string | null
+  contact?: string | null
+  created_at?: string | null
 }

@@ -5,6 +5,8 @@
 
 import type {
   AuthResponse,
+  PendingVenue,
+  PromotionRequest,
   Competition,
   GroupStanding,
   Leaderboard,
@@ -268,6 +270,29 @@ export const api = {
     description?: string
     contact?: string
   }) => request<unknown>('/venues/submit', { method: 'POST', body: payload }),
+
+  requestPromotion: (payload: {
+    venue_name: string
+    city: string
+    country: string
+    contact_name: string
+    contact: string
+    deal?: string
+    message?: string
+  }) => request<{ id: string; status: string }>('/venues/promote', { method: 'POST', body: payload, auth: !!tokenStore.get() }),
+
+  // admin (needs an admin account)
+  adminPromotions: () => request<PromotionRequest[]>('/admin/promotions', { auth: true }),
+  adminPromotionStatus: (id: string, status: string) =>
+    request<{ id: string; status: string }>(`/admin/promotions/${id}`, { method: 'PATCH', query: { status }, auth: true }),
+  adminFeatureVenue: (id: string, days: number, deal?: string) =>
+    request<unknown>(`/admin/venues/${id}/feature`, { method: 'PATCH', body: { days, deal }, auth: true }),
+  adminVerifyVenue: (id: string, verified: boolean) =>
+    request<unknown>(`/admin/venues/${id}/verify`, { method: 'PATCH', body: { verified }, auth: true }),
+  adminPendingVenues: () =>
+    request<{ submissions: PendingVenue[]; total: number }>('/admin/venues/pending', { auth: true }),
+  adminApproveVenue: (id: string) => request<unknown>(`/admin/venues/${id}/approve`, { method: 'POST', auth: true }),
+  adminRejectVenue: (id: string) => request<unknown>(`/admin/venues/${id}/reject`, { method: 'POST', auth: true }),
 
   // players
   playerPhoto: (name: string, team?: string | null, nationality?: string | null) =>

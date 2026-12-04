@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 
 export default function TermsPage() {
   return (
-    <LegalPage title="Terms of service" updated="3 December 2026">
+    <LegalPage title="Terms of service" updated="4 December 2026">
       <p>By creating an account or using FootballDNA you agree to these terms.</p>
 
       <h2>The game</h2>
@@ -38,6 +38,13 @@ export default function TermsPage() {
       <p>
         If you suggest a watch-party venue, make sure the details are accurate and that you&apos;re
         allowed to share them. We may edit or remove submissions.
+      </p>
+
+      <h2>Featured venues and fan deals</h2>
+      <p>
+        Venues can pay to be featured on Watch Parties. Featured venues are labelled &quot;Featured&quot; and shown
+        first. Fan deals are offered by the venues themselves, on their own terms; FootballDNA doesn&apos;t sell or
+        guarantee them, so check the details with the venue.
       </p>
 
       <h2>No warranty</h2>
